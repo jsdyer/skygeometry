@@ -11,6 +11,8 @@ Try **Follow Orion** from Langley. Select **Highest in darkness** to see when an
 
 ## A short observing demonstration
 
+Start with [Orion from Langley and Halifax at the same moment](https://coolcode.ca/connections/orion/) to compare the two skies side by side. Then explore one site at a time.
+
 1. Open [Orion from Langley](https://coolcode.ca/skygeometry/#demo=orion) at 19:00 Pacific on December 20, 2026. Its centre is about 2.2° below the eastern horizon. Select **Highest in darkness** to jump to the highest sampled point with the Sun at or below −18° and the target at or above 0°. Here that sample is 00:50 the next morning, about 35.5° high. The separately calculated upper transit falls near 00:48. Actual observing conditions depend on Moon, terrain and weather.
 2. Open [Andromeda](https://coolcode.ca/skygeometry/#demo=andromeda), inspect the lowest point, then change the site to Halifax. The centre stays above a flat horizon in Langley but sets in Halifax.
 3. Compare [Polaris over Halifax](https://coolcode.ca/skygeometry/#demo=polaris) with [summer twilight in Whitehorse](https://coolcode.ca/skygeometry/#demo=summer). Geometric altitude and darkness answer different questions.

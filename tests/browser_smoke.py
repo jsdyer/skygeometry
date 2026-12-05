@@ -75,6 +75,8 @@ def main():
                 page.set_viewport_size({"width":320,"height":820})
                 page.goto(base+"#demo=orion")
                 page.wait_for_selector("#demo-note")
+                comparison=page.locator('nav.demos a[href="https://coolcode.ca/connections/orion/"]')
+                assert comparison.is_visible() and "Langley and Halifax" in comparison.inner_text()
                 assert "below the horizon" in page.inner_text("#cursor-value")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.click("#high")
