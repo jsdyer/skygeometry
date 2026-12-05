@@ -1,3 +1,5 @@
+import { localFormatter } from "./local-time.mjs";
+import { highestDark, light, localInstant, parsePlan, planFragment } from "./plan.mjs";
 import { config } from "./config.mjs";
 import {
   parseAngle,
@@ -19,6 +21,7 @@ const $ = (id) => document.getElementById(id),
 let current = null,
   points = [],
   batch = [],
+  activeDemo = null, importedName = "", plotWidth = 680,
   oldZone = "UTC",
   oldUnits = "hours";
 function element(tag, text) {
@@ -31,13 +34,12 @@ function message(text, error = false) {
   $("status").classList.toggle("error", error);
 }
 const fmt = (date, options = {}) =>
-  new Intl.DateTimeFormat("en-CA", {
+  localFormatter("en-CA", {
     timeZone: current?.timeZone || $("zone").value,
-    dateStyle: "medium",
-    timeStyle: "short",
+    month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit", timeZoneName:"shortOffset",
     ...options,
   }).format(new Date(date));
-const precise = (n) => `${n.toFixed(3)}°`;
+const precise = (n) => n == null ? "Undefined" : `${n.toFixed(3)}°`;
 const compass = (az) =>
   [
     "N",
@@ -57,6 +59,13 @@ const compass = (az) =>
     "NW",
     "NNW",
   ][Math.round(az / 22.5) % 16];
+function setInstant(instant, zone) {
+  const { local, fold } = localInstant(instant, zone);
+  $("date").value = local;
+  $("fold").value = fold;
+  $("zone").value = zone;
+  oldZone = zone;
+}
 function zoneChange(next) {
   let instant;
   try {
@@ -66,8 +75,7 @@ function zoneChange(next) {
   }
   $("zone").value = next;
   try {
-    $("date").value = wallTime(instant, next);
-    oldZone = next;
+    setInstant(instant, next);
   } catch {
     message("Enter a valid IANA time zone.", true);
   }
@@ -82,6 +90,10 @@ function location(index) {
 function setTarget(index) {
   const p = config.targets[index];
   if (!p) return;
+  if (oldUnits === "degrees") {
+    try { $("ra2").value = sexagesimal(parseAngle($("ra2").value,"ra","degrees")); }
+    catch { /* Let the visitor finish incomplete input. */ }
+  }
   $("coord1").value = p.ra;
   $("coord2").value = p.dec;
   $("ra-unit").value = "hours";
@@ -119,6 +131,33 @@ function collect() {
 function addDetail(name, value) {
   $("details").append(element("dt", name), element("dd", value));
 }
+function selectedPlace() {
+  return config.locations.find(p => p.latitude===Number($("latitude").value) &&
+    p.longitude===Number($("longitude").value) && p.timeZone===$("zone").value.trim());
+}
+function targetName() {
+  return $("direction").value==="reverse" ? "Direction from the horizon" :
+    config.targets[$("target").value]?.name || importedName || "Custom coordinates";
+}
+function warning(text) {
+  $("notice").textContent=text;
+  $("notice").hidden=!text;
+}
+function invalidateBatch() {
+  batch=[];
+  $("csv-table").hidden=true;
+  $("csv-download").hidden=true;
+  $("csv-status").textContent="";
+}
+function pending() {
+  warning("Settings changed. Calculate again to update the chart and conversion.");
+  $("download-curve").disabled=true;
+  $("include-site").checked=false;
+  $("night").removeAttribute("href");
+  $("night-note").textContent="Calculate again to update the link.";
+  $("separation-result").textContent="";
+  invalidateBatch();
+}
 function calculate() {
   try {
     const options = collect(),
@@ -127,6 +166,19 @@ function calculate() {
       transit = nextTransit(options),
       crossings = horizonCrossings(options, curve);
     current = options;
+    warning("");
+    $("download-curve").disabled=false;
+    $("separation-result").textContent="";
+    invalidateBatch();
+    const place=selectedPlace();
+    $("plot-place").textContent=(place?.name || options.latitude+"°, "+options.longitude+"°")+" · 24 hours";
+    $("chart-title").textContent=targetName();
+    $("demo-note").hidden=!activeDemo;
+    $("demo-note").textContent=activeDemo?.hint || "";
+    for(const a of $("demos").children) a.setAttribute("aria-current",String(a.hash==="#demo="+activeDemo?.id));
+    $("plot-range").textContent=fmt(options.date)+" to "+fmt(curve.at(-1).date)+" · "+options.timeZone+(options.refraction?" · Standard refraction":" · Geometric heights");
+    $("consent-row").hidden=Boolean(place);
+    $("include-site").checked=false;
     points = curve;
     const forward = $("direction").value === "forward";
     $("result1-label").textContent = forward ? "Altitude" : "Right ascension";
@@ -186,6 +238,17 @@ function calculate() {
               : "No sampled horizon crossing",
         ),
       );
+    const high=highestDark(points);
+    $("high").disabled=high<0;
+    $("high").onclick=()=>inspect(high);
+    $("low").onclick=()=>inspect(points.reduce((low,p,i)=>p.altitude<points[low].altitude?i:low,0));
+    $("start").onclick=()=>inspect(0);
+    const dark=points.some(p=>p.sunAltitude<=-18);
+    $("dark-summary").textContent=(high>=0
+      ? "Highest sample in astronomical darkness · "+points[high].altitude.toFixed(1)+"° at "+fmt(points[high].date)+"."
+      : dark ? "No sample puts the target above the horizon during astronomical darkness."
+             : "No sample reaches astronomical darkness here.")+
+      " Samples are "+config.plotStepMinutes+" minutes apart. Darkness means the Sun’s centre is at least 18° below the horizon. Moonlight, weather and obstructions can still matter.";
     $("cursor").max = points.length - 1;
     $("cursor").value = 0;
     cursor();
@@ -213,6 +276,8 @@ function calculate() {
     );
     return true;
   } catch (e) {
+    pending();
+    warning(e.message+" The previous results, if any, are unchanged.");
     message(e.message, true);
     return false;
   }
@@ -224,7 +289,7 @@ function svg(tag, attrs = {}, text) {
   return el;
 }
 function drawChart() {
-  const width = 680,
+  const width = plotWidth = Math.max(275,Math.round($("chart").clientWidth)),
     height = 270,
     left = 42,
     right = 18,
@@ -242,17 +307,19 @@ function drawChart() {
     role: "presentation",
   });
   for (let i = 0; i < points.length - 1; i++) {
-    const alt = points[i].sunAltitude;
+    const start=i, alt=points[i].sunAltitude;
+    while(i+1<points.length-1 && light(points[i+1].sunAltitude)===light(alt))i++;
     chart.append(
       svg("rect", {
-        x: x(i),
+        x: x(start),
         y: top,
-        width: x(i + 1) - x(i) + 0.2,
+        width: x(i + 1) - x(start) + 0.2,
         height: h,
-        fill: alt <= -18 ? "#10152c" : alt < 0 ? "#393956" : "#303e56",
+        fill: alt <= -18 ? "#120f27" : alt < 0 ? "#66456f" : "#985b4b",
       }),
     );
   }
+  chart.append(svg("rect",{x:left,y:y(0),width:w,height:h/2,fill:"#090611",opacity:.44}));
   for (const alt of [-90, -45, 0, 45, 90]) {
     chart.append(
       svg("line", {
@@ -260,7 +327,7 @@ function drawChart() {
         y1: y(alt),
         x2: width - right,
         y2: y(alt),
-        stroke: alt === 0 ? "#8c95b2" : "#4b5370",
+        stroke: alt === 0 ? "#fff1da" : "#a98cb0",
         "stroke-width": alt === 0 ? 1.4 : 0.6,
       }),
       svg(
@@ -270,9 +337,10 @@ function drawChart() {
       ),
     );
   }
-  for (let i = 0; i <= 4; i++) {
-    const index = Math.round((i * (points.length - 1)) / 4),
-      label = new Intl.DateTimeFormat("en-GB", {
+  const ticks=width<430?2:4;
+  for (let i = 0; i <= ticks; i++) {
+    const index = Math.round((i * (points.length - 1)) / ticks),
+      label = localFormatter("en-GB", {
         timeZone: current.timeZone,
         hour: "2-digit",
         minute: "2-digit",
@@ -284,7 +352,7 @@ function drawChart() {
         {
           x: x(index),
           y: height - 10,
-          "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle",
+          "text-anchor": i === 0 ? "start" : i === ticks ? "end" : "middle",
         },
         label,
       ),
@@ -299,7 +367,7 @@ function drawChart() {
         )
         .join(" "),
       fill: "none",
-      stroke: "#c1bbff",
+      stroke: "#ffe49a",
       "stroke-width": 2.5,
     }),
     svg("line", {
@@ -316,8 +384,8 @@ function drawChart() {
       id: "chart-point",
       cx: left,
       cy: y(points[0].altitude),
-      r: 4,
-      fill: "#ffd397",
+      r: 6,
+      fill: "#fff4cc", stroke:"#190c23", "stroke-width":2,
     }),
   );
   $("chart").replaceChildren(chart);
@@ -326,20 +394,51 @@ function drawChart() {
     `Target altitude for 24 hours from ${fmt(current.date)} in ${current.timeZone}. Use the following slider or table for exact values.`,
   );
 }
+function inspect(i) {
+  $("cursor").value=i;
+  cursor();
+}
+function updateLink() {
+  const link=$("night"), base="https://coolcode.ca/nightfinder/";
+  if (!current || !$("notice").hidden) return;
+  const allowed=$("consent-row").hidden || $("include-site").checked;
+  link.href=base+(allowed?planFragment(current,points[Number($("cursor").value)].date,targetName()):"");
+  link.textContent=allowed?"Plan this moment in Nightfinder →":"Open Nightfinder without my settings →";
+  $("night-note").textContent=allowed
+    ? "The link includes this location, the selected time and the fixed target in J2000. Nightfinder uses its own observing settings."
+    : "Custom coordinates stay here unless you include them. Anyone with the link can read included values.";
+}
 function cursor() {
   if (!points.length) return;
-  const index = Number($("cursor").value),
-    p = points[index];
-  $("cursor-value").textContent =
-    `${fmt(p.date)} · altitude ${precise(p.altitude)} · azimuth ${precise(p.azimuth)} ${compass(p.azimuth)} · ${p.sunAltitude <= -18 ? "astronomical night" : p.sunAltitude < 0 ? "twilight" : "daylight"}`;
-  const x =
-      42 + ((Date.parse(p.date) - Date.parse(points[0].date)) / 86400000) * 620,
-    y = 16 + ((90 - p.altitude) / 180) * 219;
-  $("chart-cursor")?.setAttribute("x1", x);
-  $("chart-cursor")?.setAttribute("x2", x);
-  $("chart-point")?.setAttribute("cx", x);
-  $("chart-point")?.setAttribute("cy", y);
+  const index=Number($("cursor").value), p=points[index];
+  const time=localFormatter("en-CA",{timeZone:current.timeZone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"shortOffset"}).format(new Date(p.date));
+  const bearing=p.azimuth===null?"Bearing undefined":p.azimuth.toFixed(1)+"° "+compass(p.azimuth);
+  const label=time+" · "+light(p.sunAltitude)+" · "+Math.abs(p.altitude).toFixed(1)+"° "+
+    (p.altitude<0?"below":"above")+" the horizon · "+bearing;
+  $("cursor-value").textContent=label;
+  $("cursor").setAttribute("aria-valuetext",label);
+  const x=42+((Date.parse(p.date)-Date.parse(points[0].date))/86400000)*(plotWidth-60),
+        y=16+((90-p.altitude)/180)*219;
+  $("chart-cursor")?.setAttribute("x1",x);
+  $("chart-cursor")?.setAttribute("x2",x);
+  $("chart-point")?.setAttribute("cx",x);
+  $("chart-point")?.setAttribute("cy",y);
+  updateLink();
 }
+$("include-site").onchange=updateLink;
+$("chart").addEventListener("click",e=>{
+  if(!points.length)return;
+  const rect=$("chart").firstElementChild.getBoundingClientRect();
+  const fraction=((e.clientX-rect.left)*plotWidth/rect.width-42)/(plotWidth-60);
+  const ms=Date.parse(points[0].date)+fraction*86400000;
+  inspect(points.reduce((best,p,i)=>Math.abs(Date.parse(p.date)-ms)<Math.abs(Date.parse(points[best].date)-ms)?i:best,0));
+});
+new ResizeObserver(()=>{
+  if(points.length && plotWidth!==Math.max(275,Math.round($("chart").clientWidth))){
+    drawChart();
+    cursor();
+  }
+}).observe($("chart"));
 function download(text, name, type = "text/csv;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type })),
     a = element("a");
@@ -387,7 +486,7 @@ try {
 }
 $("calculate-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  calculate();
+  if(calculate()) $($("direction").value==="reverse"?"results-title":"chart-title").focus();
 });
 $("place").onchange = () => location(Number($("place").value));
 for (const id of ["latitude", "longitude"])
@@ -402,8 +501,9 @@ for (const id of ["coord1", "coord2"])
 $("zone").onchange = () => zoneChange($("zone").value.trim());
 $("now").onclick = () => {
   try {
-    $("date").value = wallTime(new Date(), $("zone").value);
-    oldZone = $("zone").value;
+    setInstant(new Date(), $("zone").value);
+    clearDemo();
+    calculate();
   } catch {
     message("Enter a valid time zone first.", true);
   }
@@ -427,6 +527,7 @@ $("direction").onchange = () => {
   $("coord1-label").textContent = forward ? "Right ascension" : "Altitude °";
   $("coord2-label").textContent = forward ? "Declination °" : "Azimuth °";
   $("target-control").hidden = !forward;
+  $("target").value="custom";
   if (current) {
     const h = equatorialToHorizontal(current);
     $("coord1").value = forward
@@ -456,6 +557,8 @@ $("locate").onclick = () => {
       $("latitude").value = p.coords.latitude.toFixed(6);
       $("longitude").value = p.coords.longitude.toFixed(6);
       $("place").value = "custom";
+      clearDemo();
+      pending();
       message("Location filled. Check the time zone, then calculate.");
     },
     () =>
@@ -499,7 +602,7 @@ $("forget").onclick = () => {
 $("separation-form").onsubmit = (e) => {
   e.preventDefault();
   try {
-    if (!current) throw new Error("Calculate the first target first.");
+    if ((!current || !$("notice").hidden) && !calculate()) throw new Error("Calculate the first target first.");
     const ra = parseAngle($("ra2").value, "ra", $("ra-unit").value),
       dec = parseAngle($("dec2").value),
       sep = angularSeparation(current.ra, current.dec, ra, dec);
@@ -512,11 +615,14 @@ $("separation-form").onsubmit = (e) => {
 $("csv-example").onclick = () => {
   $("csv").value = [
     "name,ra,dec",
-    ...config.targets.map((t) => `${t.name},${t.ra},${t.dec}`),
+    ...config.targets.filter(t=>t.epoch==="J2000").map((t) => `"${t.name.replaceAll('"','""')}",${t.ra},${t.dec}`),
   ].join("\n");
   $("ra-unit").value = "hours";
   $("ra-unit").dispatchEvent(new Event("change"));
+  if ($("epoch").value !== "J2000") $("target").value="custom";
   $("epoch").value = "J2000";
+  clearDemo();
+  pending();
   $("csv-status").textContent =
     "Examples use J2000 and hours; those settings have been selected.";
 };
@@ -568,4 +674,87 @@ $("download-curve").onclick = () => {
   ];
   download(lines.join("\r\n"), "skygeometry-24-hours.csv");
 };
-calculate();
+
+function clearDemo(){
+  activeDemo=null;
+  $("demo-note").hidden=true;
+  $("second").value="";
+  for(const a of $("demos").children)a.removeAttribute("aria-current");
+  if (/^#(?:demo|lat)=/.test(window.location.hash))
+    history.replaceState(null,"",window.location.pathname+window.location.search);
+}
+$("calculate-form").addEventListener("input",e=>{
+  clearDemo();
+  if(["coord1","coord2","target","epoch","direction"].includes(e.target.id)) importedName="";
+  if(e.target.id==="epoch") $("target").value="custom";
+  pending();
+});
+$("calculate-form").addEventListener("change",()=>calculate());
+$("csv").addEventListener("input",invalidateBatch);
+for(const id of ["ra2","dec2"])$(id).addEventListener("input",()=>{
+  $("second").value="";
+  $("separation-result").textContent="";
+});
+config.targets.forEach((t,i)=>{
+  const opt=element("option",t.name);
+  opt.value=i;
+  $("second").append(opt);
+});
+$("second").onchange=()=>{
+  $("separation-result").textContent="";
+  if($("second").value==="")return;
+  const t=config.targets[Number($("second").value)];
+  if(t.epoch!==$("epoch").value){
+    $("second").value="";
+    $("separation-result").textContent="Choose a target in the same equatorial system or enter coordinates in the selected system.";
+    return;
+  }
+  $("ra2").value=$("ra-unit").value==="hours"?t.ra:(parseAngle(t.ra,"ra")*15).toFixed(9);
+  $("dec2").value=t.dec;
+  $("separation-form").requestSubmit();
+};
+for(const d of config.demos){
+  const link=element("a",d.label);
+  link.href="#demo="+d.id;
+  link.onclick=()=>{if(window.location.hash===link.hash)loadLink(true);};
+  $("demos").append(link);
+}
+function loadLink(focus=false){
+  const params=new URLSearchParams(window.location.hash.slice(1));
+  if(!params.has("demo")&&!params.has("lat"))return false;
+  try{
+    const demo=config.demos.find(d=>d.id===params.get("demo"));
+    if(params.has("demo")&&!demo)throw Error("Unknown example.");
+    const place=demo?config.locations.find(p=>p.name===demo.place):parsePlan(params);
+    const target=demo?config.targets.find(t=>t.name===demo.target):null;
+    const index=config.locations.findIndex(p=>p.latitude===place.latitude&&p.longitude===place.longitude&&p.timeZone===place.timeZone);
+    $("place").value=index<0?"custom":String(index);
+    $("latitude").value=place.latitude;
+    $("longitude").value=place.longitude;
+    $("zone").value=oldZone=place.timeZone;
+    $("date").value=demo?demo.local:place.local;
+    $("fold").value=demo?"earlier":place.fold;
+    $("direction").value="forward";
+    $("direction").onchange();
+    $("refraction").checked=false;
+    $("ra-unit").value="hours";
+    $("ra-unit").onchange();
+    $("epoch").value="J2000";
+    importedName=demo?"":place.name;
+    $("target").value=demo?String(config.targets.indexOf(target)):"custom";
+    if(demo)setTarget(Number($("target").value));
+    else{
+      $("coord1").value=place.ra.toFixed(12);
+      $("coord2").value=place.dec.toFixed(12);
+    }
+    activeDemo=demo;
+    if(calculate()&&focus)$("chart-title").focus();
+  }catch(e){
+    calculate();
+    pending();
+    warning("Could not open these settings. "+e.message+" Check the displayed viewpoint before using it.");
+  }
+  return true;
+}
+window.addEventListener("hashchange",()=>loadLink(true));
+if(!loadLink())calculate();

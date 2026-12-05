@@ -19,29 +19,76 @@
     <main id="main">
       <section class="hero">
         <div>
-          <p class="eyebrow">Your sky, from where you stand</p>
-          <h1>{{TITLE}}</h1>
-          <p class="intro">Where will a star appear from your location?</p>
-          <p class="description">Choose your observing location, date and target. The chart shows when the target will be above your horizon and how high it will climb.</p>
-          <div class="badges">
-            <span>Works locally</span><span>J2000 &amp; equator of date</span
-            ><span>No API key</span>
-          </div>
+          <p class="eyebrow">Observing desk · {{TITLE}}</p>
+          <h1>Where should I point my telescope?</h1>
+          <p class="description">Trace a star, nebula or galaxy across a full day. See which way to face and how high to look. Start with a worked example or <a href="#inputs-title">enter your own coordinates</a>.</p>
         </div>
-        <div class="hero-orbit" aria-hidden="true">
-          <span class="orbit o1"></span><span class="orbit o2"></span
-          ><span class="orbit o3"></span><span class="orbit-dot"></span
-          ><span class="horizon-line"></span
-          ><span class="orbit-label"
-            >N&nbsp;&nbsp; · &nbsp;&nbsp;E&nbsp;&nbsp; ·
-            &nbsp;&nbsp;S&nbsp;&nbsp; · &nbsp;&nbsp;W</span
-          >
-        </div>
+        <nav class="demos" aria-label="Worked examples"><p class="eyebrow">Try a sky</p><div id="demos"></div></nav>
       </section>
+      <p id="notice" role="status" hidden></p>
       <div class="workspace">
+          <section class="panel plot" aria-labelledby="chart-title">
+            <p class="eyebrow" id="plot-place"></p>
+            <h2 id="chart-title" tabindex="-1">The next 24 hours</h2>
+            <p id="demo-note" class="hint" hidden></p>
+            <p class="muted" id="plot-range"></p>
+            <div class="legend">
+              <span class="legend-target">Target height</span>
+              <span class="legend-night">Astronomical night</span>
+              <span class="legend-twilight">Twilight</span>
+              <span class="legend-day">Sun up</span>
+            </div>
+            <div
+              id="chart"
+              class="chart"
+              role="img"
+              aria-label="Target altitude over the next 24 hours"
+            ></div>
+            <p class="chart-help">Above the 0° line is above a flat horizon. At 90° the target is overhead. Shading follows the Sun throughout the day.</p>
+            <label for="cursor">Select a time on the chart or move the slider</label
+            ><input
+              id="cursor"
+              type="range"
+              min="0"
+              max="144"
+              value="0"
+            /><output id="cursor-value" for="cursor"></output>
+            <div class="actions jump"><button id="high" type="button">Highest in darkness</button><button id="low" type="button">Lowest point</button><button id="start" type="button">Start time</button></div>
+            <p class="muted" id="dark-summary"></p>
+            <div id="events" class="events"></div>
+            <div class="next">
+              <h3>Is this a good night to observe?</h3>
+              <p>Nightfinder adds Moon brightness, planets, obstructions, photography and a comparison of nights. Sky Geometry works out the direction to a fixed target.</p>
+              <label class="check" id="consent-row" hidden><input type="checkbox" id="include-site" /> Include my custom location in this link</label>
+              <a id="night" href="https://coolcode.ca/nightfinder/">Open Nightfinder</a>
+              <p class="muted" id="night-note"></p>
+            </div>
+            <div class="actions"><a href="#inputs-title">Change viewpoint or target</a><a href="#results-title">Exact conversion at start</a><button id="download-curve" type="button" class="quiet">Export curve CSV</button></div>
+            <details>
+              <summary>Hourly values as a table</summary>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Local time</th>
+                      <th>Altitude</th>
+                      <th>Azimuth</th>
+                      <th>Sun altitude</th>
+                    </tr>
+                  </thead>
+                  <tbody id="curve-table"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+
         <section class="panel inputs" aria-labelledby="inputs-title">
-          <h2 id="inputs-title">Set your viewpoint</h2>
+          <h2 id="inputs-title" tabindex="-1">Set your viewpoint</h2><p class="muted">Altitude tells you how high to look. Azimuth is the compass bearing from true north. Choose a target or enter its catalogue coordinates below.</p>
           <form id="calculate-form">
+            <div id="target-control">
+              <label for="target">Target starting point</label
+              ><select id="target"></select>
+            </div>
             <label for="place">Start with a place</label
             ><select id="place"></select>
             <div class="grid-two">
@@ -111,10 +158,6 @@
               <option value="forward">RA / Dec to altitude / azimuth</option>
               <option value="reverse">Altitude / azimuth to RA / Dec</option>
             </select>
-            <div id="target-control">
-              <label for="target">Target starting point</label
-              ><select id="target"></select>
-            </div>
             <div class="grid-two">
               <div>
                 <label for="coord1" id="coord1-label">Right ascension</label
@@ -151,7 +194,7 @@
               ><input type="checkbox" id="refraction" /> Include standard
               atmospheric refraction</label
             ><button class="primary" type="submit">
-              Calculate sky position
+              Calculate and show chart
             </button>
           </form>
           <p id="status" role="status" aria-live="polite">
@@ -164,7 +207,7 @@
         <div class="results-stack">
           <section class="panel" aria-labelledby="results-title">
             <div class="section-top">
-              <h2 id="results-title">Sky position</h2>
+              <h2 id="results-title" tabindex="-1">Conversion at the start time</h2>
               <span id="visibility" class="tag"></span>
             </div>
             <p id="instant" class="muted"></p>
@@ -182,53 +225,15 @@
             </div>
             <dl id="details"></dl>
             <p id="precision" class="note"></p>
-          </section>
-          <section class="panel" aria-labelledby="chart-title">
-            <div class="section-top">
-              <h2 id="chart-title">The next 24 hours</h2>
-              <button id="download-curve" type="button" class="quiet">
-                Export curve CSV
-              </button>
-            </div>
-            <p class="muted">
-              Fixed target coordinates from the observation time. Background
-              shading shows the Sun’s position.
-            </p>
-            <div class="legend">
-              <span class="legend-target">Target altitude</span
-              ><span class="legend-night">Astronomical night</span
-              ><span class="legend-twilight">Twilight</span>
-            </div>
-            <div
-              id="chart"
-              class="chart"
-              role="img"
-              aria-label="Target altitude over the next 24 hours"
-            ></div>
-            <label for="cursor">Inspect a point on the curve</label
-            ><input
-              id="cursor"
-              type="range"
-              min="0"
-              max="144"
-              value="0"
-            /><output id="cursor-value" for="cursor"></output>
-            <div id="events" class="events"></div>
             <details>
-              <summary>Hourly values as a table</summary>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Local time</th>
-                      <th>Altitude</th>
-                      <th>Azimuth</th>
-                      <th>Sun altitude</th>
-                    </tr>
-                  </thead>
-                  <tbody id="curve-table"></tbody>
-                </table>
-              </div>
+              <summary>Check the Orion example independently</summary>
+              <p>At 02:00 UTC on December 21, 2026, the same nebula is below the horizon in Langley and above it in Halifax. These reference angles use the bundled M42 direction and a level horizon without refraction.</p>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Place</th><th>Altitude</th><th>Azimuth</th></tr></thead>
+                <tbody><tr><td>Langley</td><td>−2.199°</td><td>95.671°</td></tr>
+                <tr><td>Halifax</td><td>+34.000°</td><td>145.596°</td></tr></tbody>
+              </table></div>
+              <p><a href="#demo=orion">Load the example</a> and change the place to Halifax. The local clock changes while the instant stays fixed. See the <a href="https://github.com/jsdyer/skygeometry#independent-numerical-check">independent ERFA calculation</a> for the assumptions and code.</p>
             </details>
           </section>
           <section class="panel" aria-labelledby="separation-title">
@@ -238,6 +243,7 @@
               equatorial system. RA uses the selected input units above.
             </p>
             <form id="separation-form">
+              <label for="second">Try another target</label><select id="second"><option value="">Custom coordinates</option></select>
               <div class="grid-two">
                 <div>
                   <label for="ra2">Second right ascension</label
@@ -261,8 +267,7 @@
         </div>
         <p class="muted">
           Paste <code>name,ra,dec</code> columns. Every row uses the viewpoint,
-          time, equatorial system, RA units and refraction setting in your last
-          calculation. <span id="batch-limit">Up to 2,000 rows.</span>
+          time, equatorial system, RA units and refraction setting in the form above. <span id="batch-limit">Up to 2,000 rows.</span>
         </p>
         <label for="csv">Target CSV</label
         ><textarea
@@ -301,17 +306,16 @@
         <article>
           <h2>Understand the frame</h2>
           <p>
-            J2000 inputs are rotated for precession and nutation at the
+            Right ascension (RA) and declination (Dec) locate a direction on the celestial sphere. J2000 inputs are rotated for precession and nutation at the
             observation time. “Of date” inputs already use that date’s equator.
-            This is fixed-direction geometry: stellar proper motion, parallax,
-            aberration and moving-object ephemerides are not applied.
+            The chart keeps that direction fixed. It omits proper motion, parallax, aberration and moving bodies. See the <a href="https://aa.usno.navy.mil/faq/alt_az">US Naval Observatory equations</a>.
           </p>
         </article>
         <article>
           <h2>Read the horizon</h2>
           <p>
             Altitude is 0° at a level horizon and 90° overhead. Azimuth runs
-            clockwise from north: east 90°, south 180°, west 270°. Buildings,
+            clockwise from true north through east (90°), south (180°) and west (270°). Buildings,
             terrain, clouds and light pollution are not modeled. Refraction is
             an approximate standard-atmosphere correction.
           </p>
@@ -319,7 +323,7 @@
         <article>
           <h2>Your observing notes stay yours</h2>
           <p>
-            Coordinates and CSVs stay in this browser tab. Location is saved
+            CSVs stay in this tab. A Nightfinder link can include the site, target and selected time in its address. Tick the box to include a custom site. Anyone with that link can read those values, including in browser history. Location is saved
             only when you choose “Remember location.” Location permission is
             optional. The shared CoolCode counter receives aggregate page opens,
             not your location or targets.
@@ -329,7 +333,7 @@
     </main>
     <footer>
       <span
-        >Calculations:
+        >Calculated with
         <a href="https://github.com/cosinekitty/astronomy"
           >Astronomy Engine 2.1.19</a
         >

@@ -6,19 +6,27 @@ measure angular separations and batch-convert target lists. No API key or data
 collector is required.
 
 <!-- coolcode:guide -->
-Choose your location, observation time and coordinate system before converting RA/Dec to altitude/azimuth. Catalogue coordinates usually use J2000; select equator of date only when your input already uses that frame. A positive altitude clears a level horizon, not nearby trees, buildings or cloud.
+Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
 <!-- /coolcode:guide -->
+
+## A short observing demonstration
+
+1. Open [Orion from Langley](https://coolcode.ca/skygeometry/#demo=orion) at 19:00 Pacific on December 20, 2026. Its centre is about 2.2° below the eastern horizon. Select **Highest in darkness** to jump to the highest sampled point with the Sun at or below −18° and the target at or above 0°. Here that sample is 00:50 the next morning, about 35.5° high. The separately calculated upper transit falls near 00:48. Actual observing conditions depend on Moon, terrain and weather.
+2. Open [Andromeda](https://coolcode.ca/skygeometry/#demo=andromeda), inspect the lowest point, then change the site to Halifax. The centre stays above a flat horizon in Langley but sets in Halifax.
+3. Compare [Polaris over Halifax](https://coolcode.ca/skygeometry/#demo=polaris) with [summer twilight in Whitehorse](https://coolcode.ca/skygeometry/#demo=summer). Geometric altitude and darkness answer different questions.
+
+Sky Geometry answers where to point and converts either way between catalogue and horizon coordinates. [Nightfinder](https://coolcode.ca/nightfinder/) compares observing nights, Moon and planets, local obstructions and camera framing. The chart link carries a fixed J2000 direction and the inspected instant. Nightfinder selects its nearest time sample and applies its own planner settings. Sky Geometry reads the same fragment fields in return. Neither link transfers a horizon, CSV, refraction preference or camera profile.
 
 ## What it calculates
 
 - **RA/Dec → Alt/Az and back:** decimal or sexagesimal input; RA explicitly in hours
   or degrees; azimuth clockwise from north (east 90°, south 180°, west 270°).
 - **J2000 versus of date:** Astronomy Engine rotates J2000 coordinates for precession
-  and nutation. Of-date inputs use the true equator at the specified time.
+  and nutation. Of-date inputs use the true equator at the specified time. The curve, crossing and transit calculations rotate that input back to a single J2000 direction before advancing the clock.
 - **Observation time:** UTC or an IANA time zone. Spring-forward nonexistent times
   are rejected. Repeated fall-back times have explicit first/second choices.
   Dates 1600–2200 are accepted. Time-zone rules come from the browser's IANA database;
-  update the browser when civil-time rules change. UTC avoids that dependency.
+  update the browser when civil-time rules change. The same stale-clock fallback as Nightfinder preserves year-round Pacific time in [Vancouver](https://news.gov.bc.ca/releases/2026AG0013-000209) and UTC−6 for [Edmonton](https://www.alberta.ca/albertas-new-time-system-abt) and [Yellowknife/Inuvik](https://www.gov.nt.ca/en/newsroom/northwest-territories-ends-seasonal-time-change) if the browser still repeats the old winter transition in November 2026. UTC avoids local clock-rule dependencies.
 - **Local apparent sidereal time, hour angle, next upper meridian transit.** Transit
   is not uniquely meaningful at a celestial or geographic pole.
 - **24-hour altitude curve:** 10-minute default samples, approximate standard
@@ -43,9 +51,9 @@ selected date, timezone and frame printed above every result.
 
 ## Privacy
 
-All target coordinates and CSVs stay in tab memory. Location permission is optional.
+A Nightfinder link for a public preset includes its coordinates, time zone, selected UTC time, J2000 coordinates and target name in the URL fragment. For other sites the link omits all settings until the visitor ticks the location box. A fragment stays out of the HTTP request, but anyone who receives the link can read it, and browser history can retain it. Example fields are `#lat=49.105&lon=-122.658&zone=America%2FVancouver&at=2026-12-21T02%3A00%3A00Z&ra=5.58813889&dec=-5.39111111&name=M42`. RA is in hours and the input instant resolves to whole seconds. CSVs stay in tab memory. Location permission is optional.
 Coordinates are saved only after **Remember location**; **Forget saved location**
-removes `coolcode:skygeometry:location`. No targets or lists are retained. Geolocation
+removes `coolcode:skygeometry:location`. The app does not save targets or lists to local storage. Geolocation
 is provided by the browser/device; this app does not send the result to a server.
 The shared CoolCode counter receives aggregate page opens, not observing inputs.
 
@@ -57,6 +65,7 @@ Edit `web/config.mjs`:
 - Add targets with `name`, `ra`, `dec`, `epoch` (`J2000` or `ofdate`). The bundled
   fixed J2000 directions are convenient approximate reference points, not a current
   astrometric catalogue. Use your own catalogue's correct epoch and position.
+- Add a `demos` entry with a unique URL-safe ID, clear label, exact place and target names, local start time and an explanation. Verify its reference results and share it using `#demo=ID`.
 - Set `plotStepMinutes` between 1 and 60 (10 by default). Smaller intervals produce
   denser plots and more CPU work. `maxCsvRows`/`maxCsvBytes` bound batch processing.
 
@@ -91,6 +100,24 @@ invalid coordinates and CSV injection protection.
 `tool.json` supplies the reviewed catalogue record. Shared hub/Worker/sitemap/watchdog
 registration is separate from this repository. No data collection schedule, collector
 secret or freshness timestamp is required.
+
+## Independent numerical check
+
+The two-coast Orion regression uses ERFA via PyERFA 2.0.1.5. This optional reference calculation is independent of the browser library. It uses UT1 approximately equal to UTC and the IAU 2006/2000A rotation. The comparison checks geometric angles at one instant, without atmosphere, aberration, proper motion or polar motion. It does not predict pointing accuracy in the field.
+
+```python
+import erfa as e, numpy as np
+rad = np.pi/180
+ut = e.dtf2d("UTC", 2026, 12, 21, 2, 0, 0.)
+tt = e.taitt(*e.utctai(*ut))
+direction = e.s2c(5.588138888888889*15*rad, -5.391111111111111*rad)
+ra, dec = e.c2s(e.pnm06a(*tt) @ direction)
+for lat, lon in [(49.105, -122.658), (44.649, -63.575)]:
+    az, alt = e.hd2ae(e.gst06a(*ut, *tt) + lon*rad - ra, dec, lat*rad)
+    print(alt/rad, az/rad)
+```
+
+Reference altitude and azimuth are −2.199117° and 95.670597° in Langley, +34.000104° and 145.596009° in Halifax. The tests allow 0.0001° for this comparison. The [US Naval Observatory](https://aa.usno.navy.mil/faq/alt_az) explains the underlying hour-angle geometry.
 
 ## Astronomy Engine and licence
 

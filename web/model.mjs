@@ -1,3 +1,4 @@
+import { localFormatter } from "./local-time.mjs";
 import * as A from "./vendor/astronomy.mjs";
 import { config } from "./config.mjs";
 const mod = (n, m) => ((n % m) + m) % m;
@@ -71,12 +72,14 @@ export function validateObserver(latitude, longitude) {
     );
   return new A.Observer(latitude, longitude, 0);
 }
+// Allow a day of padding for zone offsets and the end of a 24-hour curve.
+// parseWallTime enforces 1600–2200 on the local observation start.
 function validDate(date) {
   if (
     !(date instanceof Date) ||
     !Number.isFinite(date.getTime()) ||
-    date.getUTCFullYear() < 1600 ||
-    date.getUTCFullYear() > 2200
+    date.getUTCFullYear() < 1599 ||
+    date.getUTCFullYear() > 2201
   )
     throw new Error("Choose a valid date between 1600 and 2200.");
   return date;
@@ -176,6 +179,15 @@ export function angularSeparation(ra1, dec1, ra2, dec2) {
     ) / rad
   );
 }
+// An of-date direction belongs to the original instant. Rotate it once before
+// following the same inertial direction at later instants or passing it on.
+export function fixedJ2000(options) {
+  if (options.epoch !== "ofdate") return { ...options, epoch: "J2000" };
+  const vector = A.VectorFromSphere(new A.Spherical(options.dec, options.ra * 15, 1), options.date);
+  const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQD_EQJ(options.date), vector));
+  return { ...options, ra: eq.ra, dec: eq.dec, epoch: "J2000" };
+}
+
 export function nextTransit(options) {
   if (
     Math.abs(options.dec) >= 89.999999 ||
@@ -183,6 +195,7 @@ export function nextTransit(options) {
   )
     return null;
   const h = equatorialToHorizontal(options).hourAngle;
+  options = fixedJ2000(options);
   let milliseconds =
     options.date.getTime() + (mod(-h, 24) / 1.00273790935) * 3600000;
   for (let i = 0; i < 5; i++) {
@@ -198,6 +211,7 @@ export function nextTransit(options) {
 export function visibility(options, stepMinutes = config.plotStepMinutes) {
   if (!Number.isFinite(stepMinutes) || stepMinutes < 1 || stepMinutes > 60)
     throw new Error("Plot interval must be between 1 and 60 minutes.");
+  options = fixedJ2000(options);
   const observer = validateObserver(options.latitude, options.longitude),
     points = [];
   for (let m = 0; ; m = Math.min(1440, m + stepMinutes)) {
@@ -208,7 +222,7 @@ export function visibility(options, stepMinutes = config.plotStepMinutes) {
     points.push({
       date: date.toISOString(),
       altitude: horizontal.altitude,
-      azimuth: horizontal.azimuth,
+      azimuth: horizontal.azimuthDefined ? horizontal.azimuth : null,
       sunAltitude: sunAlt,
     });
     if (m === 1440) break;
@@ -216,6 +230,7 @@ export function visibility(options, stepMinutes = config.plotStepMinutes) {
   return points;
 }
 export function horizonCrossings(options, points) {
+  options = fixedJ2000(options);
   const result = [];
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
@@ -245,7 +260,7 @@ export function horizonCrossings(options, points) {
   return result;
 }
 function dateParts(date, timeZone) {
-  const formatter = new Intl.DateTimeFormat("en-CA", {
+  const formatter = localFormatter("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
@@ -397,7 +412,7 @@ export function convertCsv(text, options, raUnit = "hours") {
         raHours: ra,
         declination: dec,
         altitude: h.altitude,
-        azimuth: h.azimuth,
+        azimuth: h.azimuthDefined ? h.azimuth : null,
         date: options.date.toISOString(),
       };
     } catch (e) {

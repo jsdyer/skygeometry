@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
+from urllib.parse import urlsplit,parse_qs
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
@@ -70,6 +71,49 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                base=f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.set_viewport_size({"width":320,"height":820})
+                page.goto(base+"#demo=orion")
+                page.wait_for_selector("#demo-note")
+                assert "below the horizon" in page.inner_text("#cursor-value")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.click("#high")
+                assert "35.5°" in page.inner_text("#cursor-value")
+                link=page.get_attribute("#night","href")
+                assert link.startswith("https://coolcode.ca/nightfinder/#")
+                params=parse_qs(urlsplit(link).fragment)
+                assert params["at"]==["2026-12-21T07:50:00.000Z"]
+                assert params["lat"]==["49.105"]
+                page.locator("#cursor").press("ArrowLeft")
+                assert "00.000Z" in page.get_attribute("#night","href")
+                assert "35.5" in page.get_attribute("#cursor","aria-valuetext")
+                page.click("#chart",position={"x":150,"y":110})
+                assert int(page.input_value("#cursor"))>60
+                page.goto(base+"#"+urlsplit(link).fragment)
+                page.wait_for_function("document.querySelector('#date').value.startsWith('2026-12-21T00:50')")
+                assert "35.5" in page.inner_text("#result1")
+                page.locator("#latitude").fill("48.5")
+                assert not page.get_attribute("#night","href")
+                page.locator("#latitude").press("Tab")
+                assert page.get_attribute("#night","href")=="https://coolcode.ca/nightfinder/"
+                page.check("#include-site")
+                assert "lat=48.5" in page.get_attribute("#night","href")
+                page.locator("#second").select_option("0")
+                assert "arcminutes" in page.inner_text("#separation-result")
+                page.goto(base+"#demo=summer")
+                page.wait_for_selector("#high:disabled")
+                assert "No sample reaches" in page.inner_text("#dark-summary")
+                page.goto(base+"#demo=andromeda")
+                page.wait_for_function("document.querySelector('#chart-title').textContent.includes('M31')")
+                assert "above the level horizon" in page.inner_text("#events")
+                page.locator("#place").select_option("1")
+                assert "Rise" in page.inner_text("#events")
+                page.goto(base+"#demo=polaris")
+                page.wait_for_function("document.querySelector('#chart-title').textContent.includes('Polaris')")
+                page.locator("#date").fill("2026-03-08T02:30")
+                page.locator("#date").press("Tab")
+                assert "does not exist" in page.inner_text("#notice")
+                assert page.is_disabled("#download-curve")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: known coordinates, reverse transform, curve, CSV, opt-in storage and mobile layout")

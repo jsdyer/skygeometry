@@ -1,7 +1,7 @@
 {
   "id": "skygeometry",
   "title": "Sky Geometry",
-  "description": "Convert RA and declination to altitude and azimuth, plan target visibility and compare sky coordinates in your browser.",
+  "description": "Follow a star or galaxy for 24 hours, find its highest point in darkness and convert between sky coordinates and compass bearings.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -9,7 +9,12 @@
     "RA Dec",
     "altitude",
     "azimuth",
-    "observing"
+    "observing",
+    "Nightfinder",
+    "Orion",
+    "Andromeda",
+    "Polaris",
+    "sidereal time"
   ],
   "icon": "moon-star",
   "url": "/skygeometry/",
