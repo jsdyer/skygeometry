@@ -6,8 +6,16 @@ measure angular separations and batch-convert target lists. No API key or data
 collector is required.
 
 <!-- coolcode:guide -->
-Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
+Turn the **star wheel** to follow Orion, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
 <!-- /coolcode:guide -->
+
+## Turn the night sky
+
+Open [the star wheel](https://coolcode.ca/skygeometry/#play) or its [compact view](https://coolcode.ca/skygeometry/?embed=1#play). The opening winter example is 21:30 in Langley on December 20, 2026. Choose Now for the current instant or set a date under the map notes. A city change preserves UTC. A date change starts the 24-hour window at local noon and selects eight hours into that window. The slider, drag gesture and playback use ten-minute steps. The full calculator remains available for arbitrary locations and coordinates.
+
+The map projects altitude linearly from overhead to a level horizon, looking up with east on the left. Astronomy Engine transforms fixed J2000 directions. The dotted gold path is the selected object's above-horizon track. Star symbols use relative brightness. Daylight does not hide the symbols. A high point in darkness is a geometric opportunity, without allowances for weather, Moon, terrain, extinction or proper motion. This is a selection of named stars, not a complete chart.
+
+**Star credit.** Positions, names and visual magnitudes in `web/stars.mjs` are adapted from the [IAU Working Group on Star Names](https://www.iau.org/public/themes/naming_stars/) under Creative Commons Attribution, using the [April 4, 2022 IAU-CSN table](https://github.com/mirandadam/iau-starnames/blob/master/catalog_data/IAU-CSN.txt). The subset uses ASCII names and V magnitudes up to 4.5. This fixed reference needs no recurring download. To extend it, add rows of name, J2000 right ascension in degrees, declination in degrees and visual magnitude, with attribution. Edit line patterns in `web/wheel-model.mjs` and public cities or the M31/M42 presets in `web/config.mjs`. Rebuild and publish as below. The wheel sends no coordinates automatically. Following a planning link includes the selected preset city, time and target in the fragment. The archive link searches for M31 or M42.
 
 ## A short observing demonstration
 

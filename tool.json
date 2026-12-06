@@ -1,7 +1,7 @@
 {
   "id": "skygeometry",
   "title": "Sky Geometry",
-  "description": "Follow a star or galaxy for 24 hours, find its highest point in darkness and convert between sky coordinates and compass bearings.",
+  "description": "Turn a star map over Canadian cities, follow a target through the night and convert sky coordinates to compass bearings.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -14,7 +14,10 @@
     "Orion",
     "Andromeda",
     "Polaris",
-    "sidereal time"
+    "sidereal time",
+    "star wheel",
+    "planisphere",
+    "night sky map"
   ],
   "icon": "moon-star",
   "url": "/skygeometry/",

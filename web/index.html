@@ -6,7 +6,11 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>RA Dec to Alt Az Astronomy Calculator · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="./wheel.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./wheel.css">
+    <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("sky-embed")</script>
     <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./wheel.mjs"></script>
     {{VISIT_COUNTER}}
   </head>
   <body data-tool-id="{{TOOL_ID}}">
@@ -21,12 +25,38 @@
         <div>
           <p class="eyebrow">Observing desk · {{TITLE}}</p>
           <h1>Where should I point my telescope?</h1>
-          <p class="description">Trace a star, nebula or galaxy across a full day. See which way to face and how high to look. Start with a worked example or <a href="#inputs-title">enter your own coordinates</a>.</p>
+          <p class="description">Trace a star, nebula or galaxy across a full day. See which way to face and how high to look. <a href="#play">Turn the night sky</a>, try a worked example or <a href="#inputs-title">enter your own coordinates</a>.</p>
         </div>
         <nav class="demos" aria-label="Worked examples"><p class="eyebrow">Try a sky</p><div id="demos"></div>
           <p><a href="https://coolcode.ca/connections/orion/">Compare Orion from Langley and Halifax at the same moment →</a></p>
         </nav>
       </section>
+      <details id="play">
+        <summary>Turn the night sky <span>· Interactive star wheel</span></summary>
+        <div class="wheel">
+          <div class="wheel-face">
+            <canvas id="sky-disc" width="960" height="960" role="img" aria-label="Overhead star map"></canvas>
+            <p>Look up. The rim is the horizon, the centre is straight overhead. East is on your left when you face north.</p>
+          </div>
+          <div class="wheel-controls">
+            <p class="wheel-kicker">Sky Geometry &nbsp; / &nbsp; Star wheel</p>
+            <h2>Turn the night sky</h2>
+            <p>Drag across the map or press Play. Tap a star to follow it. Try switching cities at the same instant.</p>
+            <div class="wheel-pair"><label>From<select id="sky-place"></select></label><label>Follow<select id="sky-target"></select></label></div>
+            <div id="sky-clock"></div>
+            <input id="sky-time" aria-label="Time through 24 hours" type="range" min="0" max="144" value="0">
+            <div class="wheel-buttons"><button id="sky-run">▶ Play</button><button id="sky-best">Highest in darkness</button><button id="sky-now">Now</button></div>
+            <p id="sky-position"></p>
+            <p class="wheel-links"><a id="sky-detail">Plot this target</a> · <a id="sky-night">Plan in Nightfinder</a> <a id="sky-photo" hidden></a></p>
+            <details class="wheel-notes"><summary>Change date and read the map</summary>
+              <label>Start the 24-hour window at local noon on<input type="date" id="sky-day" min="1900-01-01" max="2100-12-31"></label>
+              <p>The clock initially moves to eight hours after noon when you change the date. The gold trail follows your target above a level horizon. Rings mark 30° and 60° up. Blue lines trace the Big Dipper, Orion and Summer Triangle when above the horizon. Larger dots indicate brighter stars. The sky stays readable in daylight.</p>
+              <p>Only selected stars and two deep-sky targets are drawn. The highest dark point uses ten-minute samples with the Sun at least 18° down. Clouds, terrain, moonlight, refraction and proper motion are omitted. Planning links carry the selected public city, time and target. Sky Archive receives the object name.</p>
+              <p>Star positions and magnitudes adapted from the <a href="https://www.iau.org/public/themes/naming_stars/">IAU Working Group on Star Names catalogue</a> (April 2022, CC BY). To try your own coordinates, use the full calculator.</p>
+            </details>
+          </div>
+        </div>
+      </details>
       <p id="notice" role="status" hidden></p>
       <div class="workspace">
           <section class="panel plot" aria-labelledby="chart-title">
