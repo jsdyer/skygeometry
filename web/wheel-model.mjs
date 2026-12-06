@@ -25,3 +25,15 @@ export function sky(place,date) {
   }
   return visible;
 }
+
+// Each sample owns half the interval to either side. Keep the exact times for
+// labels and keyboard navigation, even through a repeated local clock hour.
+export function skyBands(points) {
+  const bands=[];
+  points.forEach(({altitude,sunAltitude},i)=>{
+    const state=altitude<0?'down':sunAltitude<=-18?'dark':'bright';
+    if(bands.at(-1)?.state===state) bands.at(-1).end=i;
+    else bands.push({state,start:i,end:i});
+  });
+  return bands;
+}

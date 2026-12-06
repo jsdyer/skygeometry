@@ -36,23 +36,26 @@
         <div class="wheel">
           <div class="wheel-face">
             <canvas id="sky-disc" width="960" height="960" role="img" aria-label="Overhead star map"></canvas>
-            <p>Look up. The rim is the horizon, the centre is straight overhead. East is on your left when you face north.</p>
+            <p>Tap a star to follow it. The rim is the horizon, the centre is straight overhead. East is on your left when you face north.</p>
           </div>
           <div class="wheel-controls">
             <p class="wheel-kicker">Sky Geometry &nbsp; / &nbsp; Star wheel</p>
             <h2>Turn the night sky</h2>
-            <p>Drag across the map or press Play. Tap a star to follow it. Try switching cities at the same instant.</p>
+            <p>Drag across the map or press Play. The gold ring follows your target. Switch cities to compare the same instant.</p>
             <div class="wheel-pair"><label>From<select id="sky-place"></select></label><label>Follow<select id="sky-target"></select></label></div>
             <div id="sky-clock"></div>
-            <input id="sky-time" aria-label="Time through 24 hours" type="range" min="0" max="144" value="0">
+            <input id="sky-time" aria-label="Time through 24 hours" aria-describedby="sky-window" type="range" min="0" max="144" value="0">
+            <div class="sky-hours"><span id="sky-first"></span><span id="sky-last"></span></div>
             <div class="wheel-buttons"><button id="sky-run">▶ Play</button><button id="sky-best">Highest in darkness</button><button id="sky-now">Now</button></div>
             <p id="sky-position"></p>
+            <p id="sky-window"></p>
+            <div class="wheel-date"><label>Start date<input type="date" id="sky-day" min="1900-01-01" max="2100-12-31"></label><button id="sky-example">Reset winter example</button></div>
             <p class="wheel-links"><a id="sky-detail">Plot this target</a> · <a id="sky-night">Plan in Nightfinder</a> <a id="sky-photo" hidden></a></p>
-            <details class="wheel-notes"><summary>Change date and read the map</summary>
-              <label>Start the 24-hour window at local noon on<input type="date" id="sky-day" min="1900-01-01" max="2100-12-31"></label>
-              <p>The clock initially moves to eight hours after noon when you change the date. The gold trail follows your target above a level horizon. Rings mark 30° and 60° up. Blue lines trace the Big Dipper, Orion and Summer Triangle when above the horizon. Larger dots indicate brighter stars. The sky stays readable in daylight.</p>
+            <details class="wheel-notes"><summary>How to read the map</summary>
+              <p>On the time strip, teal means the target is up in astronomical darkness. Purple means it is up in brighter skies. Grey means it is below the horizon. The strip uses ten-minute samples. Now centres the window on the current minute.</p>
+              <p>Choosing a date starts the window at local noon and selects eight hours later. The gold trail follows your target above a level horizon. Rings mark 30° and 60° up. Blue lines trace the Big Dipper, Orion and Summer Triangle when above the horizon. Larger dots indicate brighter stars. The sky stays readable in daylight.</p>
               <p>Only selected stars and two deep-sky targets are drawn. The highest dark point uses ten-minute samples with the Sun at least 18° down. Clouds, terrain, moonlight, refraction and proper motion are omitted. Planning links carry the selected public city, time and target. Sky Archive receives the object name.</p>
-              <p>Star positions and magnitudes adapted from the <a href="https://www.iau.org/public/themes/naming_stars/">IAU Working Group on Star Names catalogue</a> (April 2022, CC BY). To try your own coordinates, use the full calculator.</p>
+              <p>Star positions and magnitudes adapted from the <a href="https://www.iau.org/public/themes/naming_stars/">IAU Working Group on Star Names catalogue</a> (April 2022, CC BY). Additional city centres adapted from <a href="https://www.geonames.org/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. To try your own coordinates, use the full calculator.</p>
             </details>
           </div>
         </div>

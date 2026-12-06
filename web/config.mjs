@@ -30,6 +30,17 @@ export const config = Object.freeze({
     { name:"Montréal, QC", latitude:45.502, longitude:-73.568, timeZone:"America/Toronto" },
     { name:"Victoria, BC", latitude:48.428, longitude:-123.366, timeZone:"America/Vancouver" },
     { name:"St. John’s, NL", latitude:47.562, longitude:-52.713, timeZone:"America/St_Johns" },
+    // Selected GeoNames cities500 centres, CC BY 4.0. See README.
+    { name:"Calgary, AB", latitude:51.05011, longitude:-114.08529, timeZone:"America/Edmonton" },
+    { name:"Ottawa, ON", latitude:45.41117, longitude:-75.69812, timeZone:"America/Toronto" },
+    { name:"Edmonton, AB", latitude:53.55014, longitude:-113.46871, timeZone:"America/Edmonton" },
+    { name:"Winnipeg, MB", latitude:49.8844, longitude:-97.14704, timeZone:"America/Winnipeg" },
+    { name:"Québec, QC", latitude:46.81228, longitude:-71.21454, timeZone:"America/Toronto" },
+    { name:"Saskatoon, SK", latitude:52.13238, longitude:-106.66892, timeZone:"America/Regina" },
+    { name:"Regina, SK", latitude:50.45008, longitude:-104.6178, timeZone:"America/Regina" },
+    { name:"Fredericton, NB", latitude:45.94541, longitude:-66.66558, timeZone:"America/Moncton" },
+    { name:"Yellowknife, NT", latitude:62.45411, longitude:-114.37248, timeZone:"America/Edmonton" },
+    { name:"Iqaluit, NU", latitude:63.74697, longitude:-68.51727, timeZone:"America/Iqaluit" },
   ],
   targets: [
     {

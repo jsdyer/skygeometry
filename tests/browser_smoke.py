@@ -132,6 +132,20 @@ def main():
                 assert "40.0° up" in page.inner_text("#sky-position")
                 page.select_option("#sky-target","Polaris")
                 assert page.is_hidden("#sky-photo")
+                page.click("#sky-now")
+                assert page.input_value("#sky-time")=="72"
+                now=plan()["at"]
+                page.fill("#sky-time","71")
+                assert plan()["at"]<now
+                page.select_option("#sky-place",label="Iqaluit, NU")
+                page.fill("#sky-day","2026-06-21")
+                assert page.is_disabled("#sky-best")
+                assert "Sun never" in page.inner_text("#sky-window")
+                page.click("#sky-example")
+                assert plan()==before
+                assert "12:50" in page.inner_text("#sky-window")
+                assert "linear-gradient" in page.locator("#sky-time").evaluate("e=>e.style.getPropertyValue('--bands')")
+                page.select_option("#sky-target","Polaris")
                 page.fill("#sky-time","0")
                 page.click("#sky-run")
                 page.wait_for_function("Number(document.querySelector('#sky-time').value)>0")

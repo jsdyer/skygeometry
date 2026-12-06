@@ -33,7 +33,23 @@
   #sky-disc{order:-3}
   #sky-clock{order:-2;margin:0;font-size:.92rem}
   #sky-time{order:-1}
+}
+@media(max-width:390px){.wheel-pair{grid-template-columns:minmax(0,1fr)}}
+.sky-hours,.wheel-date {display:flex;justify-content:space-between;align-items:end;gap:.5rem;flex-wrap:wrap}
+.sky-hours {font-size:.77rem;color:#cee2f4;margin-bottom:.6rem}
+.wheel-date {margin:.6rem 0 1rem;justify-content:flex-start}
+#play #sky-window {font-size:.87rem;color:#a9efe2}
+#play #sky-day {width:auto;max-width:100%}
+#play .wheel-date button {font-size:.82rem}
+@media(max-width:650px){
+  .sky-hours{font-size:.73rem}
   #play .wheel-face p{order:3}
   #play .wheel-notes{order:4}
 }
-@media(max-width:390px){.wheel-pair{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:651px){.wheel-face{align-self:start;padding-top:2rem}}
+#play #sky-time {appearance:none;cursor:pointer;min-height:44px;outline-offset:1px}
+#sky-time::-webkit-slider-runnable-track {height:16px;border-radius:5px;background:var(--bands);outline:1px solid #7787a7}
+#sky-time::-moz-range-track {height:16px;border-radius:5px;background:var(--bands);outline:1px solid #7787a7}
+#sky-time::-webkit-slider-thumb {appearance:none;width:13px;height:30px;margin-top:-7px;border:2px solid #111c35;border-radius:5px;background:#ffcf86;box-shadow:0 0 0 1px white}
+#sky-time::-moz-range-thumb {width:11px;height:26px;border:2px solid #111c35;border-radius:5px;background:#ffcf86;box-shadow:0 0 0 1px white}
+@media(forced-colors:active){#play #sky-time{appearance:auto}}

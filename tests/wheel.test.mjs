@@ -17,3 +17,25 @@ test('all pattern stars exist and the winter view contains Orion and Polaris',()
   assert.ok(stars.some(p=>p.name==='Polaris'&&p.y<0));
   assert.ok(stars.every(p=>Math.hypot(p.x,p.y)<=1.00001&&Number.isFinite(p.mag)));
 });
+
+import {skyBands} from '../web/wheel-model.mjs';
+import {visibility} from '../web/model.mjs';
+import {highestDark} from '../web/plan.mjs';
+
+test('the strip separates a set target, twilight and a dark crossing, including isolated samples',()=>{
+  const points=[[-1,-20],[0,-18],[5,-20],[1,-17],[0,-19]].map(([altitude,sunAltitude])=>({altitude,sunAltitude}));
+  assert.deepEqual(skyBands(points),[
+    {state:'down',start:0,end:0},{state:'dark',start:1,end:2},
+    {state:'bright',start:3,end:3},{state:'dark',start:4,end:4}
+  ]);
+});
+test('all provinces and territories have usable presets and consistent darkness times',()=>{
+  assert.equal(new Set(config.locations.map(p=>p.name.split(', ').pop())).size,13);
+  for(const city of config.locations){
+    new Intl.DateTimeFormat('en-CA',{timeZone:city.timeZone});
+    const points=visibility({...city,...targets.get('Polaris'),date:new Date('2026-06-21T12:00Z')});
+    assert.ok(points.every(p=>Math.abs(p.altitude-city.latitude)<1),city.name);
+    assert.equal(skyBands(points).some(b=>b.state==='dark'),highestDark(points)>=0);
+    if(city.name==='Iqaluit, NU')assert.equal(highestDark(points),-1);
+  }
+});
