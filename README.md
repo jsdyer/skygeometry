@@ -11,7 +11,7 @@ Turn the **star wheel** to follow Orion, switch cities at the same instant and o
 
 ## Turn the night sky
 
-Open [the star wheel](https://coolcode.ca/skygeometry/#play) or its [compact view](https://coolcode.ca/skygeometry/?embed=1#play). The opening winter example is 21:30 in Langley on December 20, 2026. Choose Now for the current instant or set a date under the map notes. A city change preserves UTC. A date change starts the 24-hour window at local noon and selects eight hours into that window. The slider, drag gesture and playback use ten-minute steps. The full calculator remains available for arbitrary locations and coordinates.
+Open [the star wheel](https://coolcode.ca/skygeometry/#play) or its [compact view](https://coolcode.ca/skygeometry/?embed=1#play). The opening winter example is 22:30 in Langley on December 20, 2026. Choose Now for the current instant or set a date under the map notes. A city change preserves UTC. A date change starts the 24-hour window at local noon and selects eight hours into that window. The slider, drag gesture and playback use ten-minute steps. The full calculator remains available for arbitrary locations and coordinates.
 
 The map projects altitude linearly from overhead to a level horizon, looking up with east on the left. Astronomy Engine transforms fixed J2000 directions. The dotted gold path is the selected object's above-horizon track. Star symbols use relative brightness. Daylight does not hide the symbols. A high point in darkness is a geometric opportunity, without allowances for weather, Moon, terrain, extinction or proper motion. This is a selection of named stars, not a complete chart.
 

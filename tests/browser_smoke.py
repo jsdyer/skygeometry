@@ -123,6 +123,8 @@ def main():
                 assert page.get_attribute("#sky-photo","href").endswith("?q=M42")
                 def plan():
                     return parse_qs(urlsplit(page.get_attribute("#sky-night","href")).fragment)
+                assert "10:30" in page.inner_text("#sky-clock")
+                assert "GMT-7" in page.inner_text("#sky-clock").replace("−","-")
                 before = plan()
                 page.select_option("#sky-place","1")
                 assert plan()["at"] == before["at"] and plan()["lat"] != before["lat"]

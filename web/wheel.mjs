@@ -1,3 +1,4 @@
+import {localFormatter} from './local-time.mjs';
 import {config} from './config.mjs';
 import {visibility,parseWallTime,wallTime} from './model.mjs';
 import {highestDark,light,planFragment} from './plan.mjs';
@@ -22,7 +23,7 @@ function show(){
   const h=path[index],date=new Date(h.date),zone=place().timeZone;
   stars=sky(place(),date);
   draw(disc,stars,path,name(),h.sunAltitude);
-  const clock=date.toLocaleString('en-CA',{timeZone:zone,month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'shortOffset'});
+  const clock=localFormatter('en-CA',{timeZone:zone,month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'shortOffset'}).format(date);
   $('clock').textContent=clock+' · '+light(h.sunAltitude);
   $('time').value=index;$('time').setAttribute('aria-valuetext',clock);
   const az=h.azimuth,dir=['N','NE','E','SE','S','SW','W','NW'][Math.round(az/45)%8];
