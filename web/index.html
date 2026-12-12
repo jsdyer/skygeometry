@@ -11,6 +11,8 @@
     <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("sky-embed")</script>
     <script type="module" src="./app.mjs"></script>
     <script type="module" src="./wheel.mjs"></script>
+    <link rel="stylesheet" href="./variables.css">
+    <script type="module" src="./variables.mjs"></script>
     {{VISIT_COUNTER}}
   </head>
   <body data-tool-id="{{TOOL_ID}}">
@@ -21,6 +23,82 @@
       ><a href="{{SOURCE_URL}}">Source &amp; guide</a>
     </header>
     <main id="main">
+      <nav class="sg-views" aria-label="Sky Geometry">
+        <a href="./" id="v-classic" aria-current="page">Star wheel &amp; calculator</a>
+        <a href="?view=variables" id="v-planner">Variable stars</a>
+      </nav>
+      <section id="variable-stars" hidden aria-labelledby="v-heading">
+        <p class="eyebrow">Sky Geometry · AAVSO observing planner</p>
+        <h1 id="v-heading">Which stars are up after dark?</h1>
+        <p>Pick an evening to find stars that change in brightness. Compare two targets and slide through the night to see where to look.</p>
+        <p id="v-source" role="status">Loading the observing list…</p>
+        <div id="v-body" hidden>
+          <div class="v-fields">
+            <label>Observing site<select id="v-place"></select></label>
+            <label>Evening of<input type="date" id="v-day" min="1900-01-01" max="2100-12-31"></label>
+            <label>Minimum height<select id="v-limit">
+              <option value="0">Horizon</option><option value="10">10°</option><option value="20" selected>20°</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option>
+            </select></label>
+            <label>Sky darkness<select id="v-sun">
+              <option value="-18">Dark (−18°)</option><option value="-12">Nautical (−12°)</option><option value="-6">Civil (−6°)</option>
+            </select></label>
+            <button id="v-today">Tonight</button>
+          </div>
+          <form id="v-custom" hidden>
+            <label>Latitude °<input id="v-lat" type="number" step="any" required min="-90" max="90"></label>
+            <label>Longitude ° east<input id="v-lon" type="number" step="any" required min="-180" max="180"></label>
+            <label>Time zone<input id="v-zone" required placeholder="America/Vancouver"></label>
+            <button>Use location</button>
+          </form>
+          <p id="v-error" role="alert" hidden></p>
+          <div id="v-results">
+            <p id="v-overview"></p>
+            <div class="v-work">
+              <section class="panel v-catalog" aria-label="Choose targets">
+                <label>Search by name, constellation or type<input type="search" id="v-query" placeholder="Try Ori or RR Lyr" autocomplete="off"></label>
+                <label>Observing group<select id="v-group"><option value="">All groups</option></select></label>
+                <div class="v-split">
+                  <label>Faint end of range<select id="v-mag"><option value="">Any</option><option value="6">V ≤ 6</option><option value="8">V ≤ 8</option><option value="12">V ≤ 12</option><option value="16">V ≤ 16</option></select></label>
+                  <label>Sort by<select id="v-sort"><option value="bright">Brightness</option><option value="long">Duration</option><option value="high">Height</option><option value="name">Name</option></select></label>
+                </div>
+                <label class="v-check"><input type="checkbox" id="v-priority"> AAVSO priority only</label>
+                <label class="v-check"><input type="checkbox" id="v-up" checked> Meets tonight’s limits</label>
+                <p id="v-count" role="status"></p>
+                <label>First target<select id="v-first"></select></label>
+                <label>Search for a second target<input type="search" id="v-other" placeholder="Try Betelgeuse" autocomplete="off"></label>
+                <label>Compare with<select id="v-second"></select></label>
+                <p id="v-other-count" class="v-note"></p>
+                <div class="v-split"><button id="v-random">Surprise me</button><button id="v-clear">Reset filters</button></div>
+                <a class="v-mobile" href="#v-title">Jump to chart ↓</a>
+                <p class="v-note">Smaller magnitudes mean brighter stars. Sorting favours bright targets at the faint end of their listed visual (V) range. Their actual brightness can change.</p>
+              </section>
+              <section class="panel v-chart" aria-labelledby="v-title">
+                <h2 id="v-title">Height above the horizon</h2>
+                <div id="v-empty" hidden></div>
+                <div id="v-comparison">
+                  <div id="v-legend"></div>
+                  <div id="v-plot"></div>
+                  <p class="v-note">Teal marks dark hours. The horizontal dashed line is your height limit. Curves stop at the horizon. Tap the chart or move the slider to check a local time.</p>
+                  <label for="v-time" id="v-clock"></label>
+                  <input type="range" id="v-time" min="0" step="1" value="0">
+                  <div id="v-jumps"></div>
+                  <p id="v-overlap"></p>
+                  <label class="v-check" hidden id="v-consent"><input id="v-share" type="checkbox"> Include my custom site in Nightfinder links. Anyone with a link can read this location.</label>
+                  <div id="v-details"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <details class="v-notes"><summary>What the planner measures and where the list comes from</summary>
+          <p>Heights use the reported sky coordinates treated as fixed J2000 directions, sampled every ten minutes for 24 hours from local noon. A window runs from the first to the last qualifying sample. Brief crossings can be missed. Check the date and UTC offset when clocks change.</p>
+          <p>These curves show height, not changes in brightness. The selected darkness is the geometric height of the Sun below the horizon. Clouds, trees, atmospheric refraction, moonlight and city lights can all affect viewing. Nightfinder can help you check the Moon and terrain.</p>
+          <p>Try an IAU star name such as Betelgeuse. “Near” means the catalogue position is within 2.5 arcseconds of a named star from the wheel. A match by position alone may include a companion in the same star system.</p>
+          <p>AAVSO observing sections include stars, other objects and active campaigns. Entries with the same name and position are grouped. Other aliases may share a position. Priority reflects a request for observations when the list was checked. Verify current requests at the <a href="https://targettool.aavso.org/">AAVSO Target Tool</a>.</p>
+          <p>We thank the American Association of Variable Star Observers, its worldwide observer community and observing sections for the target lists and catalogue information. <a href="https://targettool.aavso.org/TargetTool/api">API documentation</a> · <a href="https://aavso.org/data-usage-guidelines-2026-07/">Data usage guidelines</a></p>
+          <p>A daily check reads the public list. Your coordinates, date and searches stay in this tab. Nightfinder links carry your chosen time, location and target in the address. Custom locations require opt-in.</p>
+        </details>
+      </section>
       <section class="hero">
         <div>
           <p class="eyebrow">Observing desk · {{TITLE}}</p>

@@ -2,12 +2,26 @@
 
 A local astronomy workbench at [CoolCode](https://coolcode.ca/skygeometry/).
 Convert equatorial/horizontal coordinates, inspect a 24-hour altitude curve,
-measure angular separations and batch-convert target lists. No API key or data
-collector is required.
+measure angular separations and batch-convert target lists. Compare AAVSO observing targets using the same sky geometry. No visitor API key is required.
 
 <!-- coolcode:guide -->
 Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
+Open Variable stars and try a winter evening in Langley. Find Pollux and search for Betelgeuse in the second box. Select Best together to see the time when the lower star is highest in the dark. Change to Halifax to see how the observing window moves. The curves show height above the horizon. A star’s listed magnitude range gives no prediction of its exact brightness tonight.
 <!-- /coolcode:guide -->
+
+## Variable stars
+
+[Open the observing planner](https://coolcode.ca/skygeometry/?view=variables) to pick a location, date, minimum height and solar depression. Use a city or enter a latitude, longitude and IANA time zone. Tonight starts from the local evening, including the previous day for times before 06:00. Changing cities keeps the selected calendar date. The slider starts at the best shared ten-minute sample when there is one. Local times reflect the chosen site. Use the UTC offset in the slider readout to disambiguate clock changes.
+
+Search for a target name, a constellation abbreviation such as Ori or an observing group. The V limit uses the faint end of the reported V range, with missing values excluded when a cutoff is active. Other filters use the AAVSO category and priority flag at collection time. The second search can find entries outside the first set of filters. Surprise me picks a different entry from the first list.
+
+From local noon the planner samples 24 hours of Sun and target altitudes. A shared Astronomy Engine rotation per sample maps the reported direction, treated as J2000, to the local horizontal frame. The chart uses geometric heights and clips curves below the horizon. Each window covers the first to last qualifying sample, which can miss brief events. Best together maximizes the lower of the two heights while both meet the darkness and height limits. It is possible to have no qualifying times. Cloud, Moon, obstructions, refraction, proper motion and physical brightness variation are outside this model.
+
+### Source and credit
+
+We gratefully acknowledge the American Association of Variable Star Observers, its contributing observers and observing sections for the [AAVSO Target Tool](https://targettool.aavso.org/) catalogue and observing priorities. A target can be an object other than a single star. The [data usage guidelines](https://aavso.org/data-usage-guidelines-2026-07/) also request publication notices. The software licence does not cover source data.
+
+The collector makes a single authenticated GET to [targets](https://targettool.aavso.org/TargetTool/api/v1/targets) with `obs_section=all` using HTTP Basic as described in the [API reference](https://targettool.aavso.org/TargetTool/api). Only public planning fields are retained. The collector discards user-specific visibility calculations, free text and observation details. No account or telescope settings are requested or changed. Merge repeated name and RA/Dec triples, pooling section names and priorities. Different aliases and slightly different positions can describe the same star. The RA and Dec join fields are in degrees. Divide RA by 15 for the calculator and Nightfinder. A “near” label is a positional association within 2.5 arcseconds of the wheel's IAU name list, which may include a companion star. The check timestamp indicates the catalogue retrieval. Looking up different evenings does not retrieve past or future lists.
 
 ## Turn the night sky
 
@@ -89,7 +103,13 @@ Example additional preset:
 
 Visitors can always enter other valid coordinates and locations. Tests exercise an
 extra location and target beyond the bundled starter configuration. Push a reviewed
-configuration/source change after normal checks; there is no remote-data refresh.
+configuration change after normal checks. The planner shares the location list. Edit the height or twilight choices in `web/index.html` and the sample interval in `web/variable-model.mjs` (keep it at ten minutes unless also changing labels, grid ticks and tests).
+
+### Refresh the observing list
+
+Store `AAVSO_TARGET_API_KEY` as a repository Actions secret. In Actions choose **Browser tool · Check and publish**, **Run workflow**, branch **main**. The same workflow runs at 13:27 UTC daily. A push normally builds with the saved list. A missing initial list is fetched on trusted main. Pull requests never receive the key. To refresh locally with the key already in the environment, run `python3 scripts/variables.py` and then the tests below. No key is needed to build an existing edition.
+
+Look for a verified target count in the collector step and the updated `checked` timestamp and `count` in [variables.json](https://coolcode.ca/skygeometry/variables.json). Failed collection or tests leave the previous deployment intact. GitHub saves successful editions in the history of `web/variables.json`. The separate schedule guard lists the Pages workflow. Keep any schedule changes in sync with the shared refresh monitor.
 
 ## Develop and publish
 
@@ -100,7 +120,7 @@ python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Python 3.12+ and Node 24+; build and runtime require no network/package install.
+Python 3.12+ and Node 24+. The build reads the saved edition offline. The browser loads the target file from the tool only when you open Variable stars.
 `dist/` is generated and ignored. Pages source should be **GitHub Actions**. The
 workflow checks units/build and runs browser smoke tests in CI before deploying
 successful `main` builds; PRs do not deploy. Assets are relative to the project path.
@@ -110,8 +130,7 @@ geometry, both-frame/refraction round trips, transit residuals, DST gaps/folds,
 invalid coordinates and CSV injection protection.
 
 `tool.json` supplies the reviewed catalogue record. Shared hub/Worker/sitemap/watchdog
-registration is separate from this repository. No data collection schedule, collector
-secret or freshness timestamp is required.
+registration is separate from this repository. Visitor selections and coordinates stay in the browser and the shared Worker needs no AAVSO secret.
 
 ## Independent numerical check
 

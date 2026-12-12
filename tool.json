@@ -1,7 +1,7 @@
 {
   "id": "skygeometry",
   "title": "Sky Geometry",
-  "description": "Turn a star map over Canadian cities, follow a target through the night and convert sky coordinates to compass bearings.",
+  "description": "Turn the star wheel, compare two variable stars through the night and convert sky coordinates to compass bearings.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -17,7 +17,11 @@
     "sidereal time",
     "star wheel",
     "planisphere",
-    "night sky map"
+    "night sky map",
+    "variable stars",
+    "AAVSO",
+    "observing windows",
+    "telescope targets"
   ],
   "icon": "moon-star",
   "url": "/skygeometry/",
@@ -25,7 +29,7 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "Astronomy Engine calculates fixed sky-coordinate transformations locally from your location, date and selected coordinate system."
+    "mode": "snapshot",
+    "detail": "AAVSO observing targets are checked daily. Astronomy Engine calculates positions locally for your date and location."
   }
 }
