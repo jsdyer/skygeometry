@@ -22,6 +22,23 @@ class BuildTests(unittest.TestCase):
         tool.update(changes)
         (self.root / "tool.json").write_text(json.dumps(tool))
 
+    def test_local_release_omits_retired_planner_and_stale_catalogue(self):
+        dist = self.root / "dist"
+        dist.mkdir()
+        (dist / "variables.json").write_text("{}")
+        build(self.root)
+        page = (dist / "index.html").read_text().lower()
+        for filename in ("variables.json", "variables.mjs", "variable-model.mjs", "variables.css"):
+            self.assertFalse((dist / filename).exists())
+            self.assertNotIn(filename, page)
+        self.assertNotIn("view=variables", page)
+        self.assertNotIn("aavso", page)
+        self.assertTrue((dist / "stars.mjs").is_file())
+        for workflow in (ROOT / ".github/workflows").glob("*.y*ml"):
+            content = workflow.read_text().lower()
+            self.assertNotIn("aavso", content)
+            self.assertNotIn("scripts/variables.py", content)
+
     def test_build_is_scoped_to_web_and_escapes_metadata(self):
         (self.root / "private.txt").write_text("must not publish")
         self.edit(title='<img src=x onerror="bad()">')

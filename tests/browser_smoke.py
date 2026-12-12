@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 from urllib.parse import urlsplit,parse_qs
 import tempfile
@@ -25,7 +26,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -73,6 +74,13 @@ def main():
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 base=f"http://127.0.0.1:{server.server_port}/example-tool/"
                 page.set_viewport_size({"width":320,"height":820})
+                # Previously shared planner links must open the regular local tool.
+                requests = []
+                page.on("request", lambda request: requests.append(request.url))
+                page.goto(base + "?view=variables")
+                page.wait_for_selector("#sky-place")
+                assert page.locator("#v-planner, #variable-stars").count() == 0
+                assert not any("variables." in u or "aavso.org" in u for u in requests)
                 page.goto(base+"#demo=orion")
                 page.wait_for_selector("#demo-note")
                 comparison=page.locator('nav.demos a[href="https://coolcode.ca/connections/orion/"]')
@@ -152,53 +160,6 @@ def main():
                 page.click("#sky-run")
                 page.goto(base+"#"+urlsplit(page.get_attribute("#sky-detail","href")).fragment)
                 page.wait_for_function("document.querySelector('#chart-title').textContent.includes('Polaris')")
-                page.goto(base+"?view=variables")
-                page.wait_for_selector("#v-body")
-                assert page.is_hidden("#play")
-                assert page.locator("#v-first option").count()>0 or page.is_visible("#v-empty")
-                # Exercise two known positions even when future campaign lists replace them.
-                def fixture(route):
-                    stars=[dict(name=n,ra=ra,dec=dec,sections=[],constellation=c,type="VAR",priority=False,
-                                bright=1,brightBand="V",faint=3,faintBand="V",period=None)
-                           for n,ra,dec,c in [("Pollux",116.328958,28.026183,"Gem"),("alf Ori",88.792939,7.407064,"Ori")]]
-                    route.fulfill(json={"stars":stars,"count":2,"checked":"2026-12-11T00:00:00Z"})
-                page.route("**/variables.json",fixture)
-                page.reload()
-                page.wait_for_selector("#v-body")
-                page.fill("#v-day","2026-12-11")
-                page.uncheck("#v-up")
-                page.fill("#v-query","Pollux")
-                page.fill("#v-other","Betelgeuse")
-                assert page.locator(".v-card").count()==2
-                assert "Betelgeuse" in page.inner_text("#v-details")
-                assert "Both meet" in page.inner_text("#v-overlap")
-                page.fill("#v-time","0")
-                assert "Sun" in page.inner_text("#v-clock")
-                page.get_by_role("button",name="Best together").click()
-                assert page.input_value("#v-time")!="0"
-                page.click("#v-classic")
-                assert page.is_visible("#play")
-                page.click("#v-planner")
-                assert page.input_value("#v-query")=="Pollux"
-                page.select_option("#v-place","custom")
-                page.fill("#v-lat","-33.87")
-                page.fill("#v-lon","151.21")
-                page.fill("#v-zone","Australia/Sydney")
-                page.click("#v-custom button")
-                assert "Sydney" in page.inner_text("#v-overview")
-                assert "#" not in page.locator(".v-night").first.get_attribute("href")
-                page.check("#v-share")
-                assert "#lat=-33.87" in page.locator(".v-night").first.get_attribute("href")
-                page.click("#v-clear")
-                page.select_option("#v-place",label="Iqaluit, NU")
-                page.fill("#v-day","2026-06-21")
-                assert "never gets" in page.inner_text("#v-empty")
-                page.select_option("#v-place","0")
-                page.fill("#v-day","2026-12-11")
-                page.click("#v-random")
-                for width in [320,390,768,1220]:
-                    page.set_viewport_size({"width":width,"height":904})
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: known coordinates, reverse transform, curve, CSV, opt-in storage and mobile layout")
