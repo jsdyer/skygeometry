@@ -6,8 +6,14 @@ measure angular separations and batch-convert target lists. No API key or data
 collector is required.
 
 <!-- coolcode:guide -->
-Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
+Choose **Birth-year light** to trace light from a year to matching stars and find one on the local sky. Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
 <!-- /coolcode:guide -->
+
+## Birth-year light
+
+[Find a star](https://coolcode.ca/skygeometry/#lightyears) by calendar year, catalogue identifier or name. The cyan ring spans nominal light travel times for that year up to today. Choose a dot or list entry and take it to the observing wheel. The wheel starts at the highest sampled position in darkness in the next 24 hours, or the highest sampled altitude if none is dark and above the horizon. For a birth year with no match, the page explicitly lists stars outside the band. It does not infer an exact birthday, arrival time or visibility. Dates are based on the visitor’s clock in UTC. Distance errors, motion and the Solar System’s small scale relative to these distances are ignored. A mean Julian year is 365.25 days. One parsec is approximately 3.26156 light-years. The radial map is a distance plot ordered by right ascension, with declination left out. The wheel uses full sky coordinates.
+
+Data credit: [David Nash / Astronomy Nexus, HYG 4.1](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT). The adapted JSON catalogue in web/data/nearby.json is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), separately from the software. CoolCode kept the nearest 50 parsecs excluding the Sun, selected identifiers, distances, J2000 coordinates, apparent magnitudes and constellation codes, then sorted by distance. Multiple stars can be components of a single system. Magnitude six is an approximate visibility threshold. Other catalogue entries can be too faint to see without optics.
 
 ## Turn the night sky
 
@@ -70,6 +76,9 @@ is provided by the browser/device; this app does not send the result to a server
 The shared CoolCode counter receives aggregate page opens, not observing inputs.
 
 ## Expand or customize
+
+To reproduce the dated HYG subset run `python3 scripts/nearby.py /path/to/hygdata_v41.csv` with the HYG 4.1 CSV from the source above. Review any edition, hash, licence and distance cut changes in the importer before replacing this static reference. The tab derives the earliest year from the file and updates departure years locally.
+
 
 Edit `web/config.mjs`:
 

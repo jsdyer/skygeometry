@@ -124,8 +124,23 @@ function openWheel(){
 }
 $('detail').addEventListener('click',stop);
 panel.ontoggle=()=>{if(panel.open){if(!path)reset()}else stop()};
-document.querySelector('a[href="#play"]').addEventListener('click',()=>{panel.open=true});
+for(const a of document.querySelectorAll('a[href="#play"]')) a.addEventListener('click',()=>{panel.open=true});
 window.addEventListener('hashchange',openWheel);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 if(!location.hash)panel.open=true;
 openWheel();
+
+// Add only the selected HYG direction to the wheel. The IAU base map stays intact.
+let nearby;
+export function followNearby(star, city) {
+  if(nearby){targets.delete(nearby.value);nearby.remove()}
+  const key=(star.proper||star.code)+' · HYG '+star.id;
+  targets.set(key,{ra:star.ra,dec:star.dec,mag:star.mag});
+  nearby=new Option(key,key);
+  $('target').add(nearby);$('target').value=key;
+  $('place').value=city;
+  start=Math.floor(Date.now()/60000)*60000;index=0;
+  panel.open=true;reset();
+  seek(best>=0?best:path.reduce((a,b,i)=>b.altitude>path[a].altitude?i:a,0));
+  panel.scrollIntoView({block:'start'});
+}

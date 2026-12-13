@@ -53,3 +53,30 @@
 #sky-time::-webkit-slider-thumb {appearance:none;width:13px;height:30px;margin-top:-7px;border:2px solid #111c35;border-radius:5px;background:#ffcf86;box-shadow:0 0 0 1px white}
 #sky-time::-moz-range-thumb {width:11px;height:26px;border:2px solid #111c35;border-radius:5px;background:#ffcf86;box-shadow:0 0 0 1px white}
 @media(forced-colors:active){#play #sky-time{appearance:auto}}
+.sky-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.6rem;scroll-margin-top:1rem}
+.sky-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;background:#172844;color:#b4f9ed;text-decoration:none;border:1px solid #4d728b;border-radius:9px;padding:.6rem 1rem;font-weight:650}
+.sky-nav a[aria-current=true]{background:#8ce8da;color:#0a2134}
+.sky-nav a:hover{border-color:#fbd392}
+#main.light-view>:not(.sky-nav):not(#lightyears){display:none}
+#lightyears{scroll-margin-top:6rem}
+#lightyears h1{font:500 clamp(2rem,4vw,3.25rem)/1.06 Georgia,serif;letter-spacing:-.02em;max-width:100%;margin:.7rem 0}
+#lightyears p{color:#c2d6eb;margin:.45rem 0;line-height:1.55}
+.ly-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;border:1px solid #40537a;border-radius:16px;overflow:hidden;background:linear-gradient(125deg,#17284b,#0c152c);margin:1.35rem 0;padding:clamp(.9rem,2.5vw,2rem);gap:1.3rem}
+.ly-grid figure{margin:0;min-width:0}
+.ly-grid figcaption,#lightyears #ly-observe,#lightyears #ly-info{font-size:.9rem;color:#bcd5ec;line-height:1.5}
+#ly-map{display:block;width:100%;max-width:520px;aspect-ratio:1;height:auto;margin:auto;cursor:crosshair}
+.ly-pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:.7rem;align-items:end}
+#lightyears label{display:block;color:#cce4f6;margin:.3rem 0}
+#lightyears select,#lightyears input{display:block;width:100%;min-width:0;min-height:46px;font-size:1rem;padding:.55rem;margin:.32rem 0 0;background:#09172d;color:white;border:1px solid #5f7894;border-radius:.45rem}
+#lightyears input[type=range]{accent-color:#8ee9d8;padding:0;cursor:pointer}
+#lightyears button{border:1px solid #5780a4;background:#1a3359;color:white;min-height:44px;padding:.55rem .75rem}
+#lightyears button:hover{border-color:#ffca7e}
+#lightyears #ly-follow{background:#ffce80;color:#102038;margin-bottom:.3rem}
+#ly-answer{border-left:3px solid #70ecdb;padding:.2rem 0 .2rem .85rem;margin:1.2rem 0}
+#lightyears #ly-distance{font:bold clamp(1.35rem,2.5vw,1.85rem)/1.2 Georgia,serif;color:#89f6e4}
+#lightyears #ly-summary{margin-bottom:0}
+#ly-found,.ly-examples{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+#ly-found{margin:.7rem 0 1.4rem}
+.ly-find input{max-width:35rem}
+@media(max-width:790px){.ly-grid{grid-template-columns:minmax(0,1fr)}.sky-nav a{font-size:.9rem;padding:.5rem;flex:1 1 auto}.ly-examples button{font-size:.86rem;flex:auto}}
+@media(max-width:440px){.ly-pair{grid-template-columns:1fr}.ly-grid{gap:.5rem}#lightyears button{padding:.5rem}}

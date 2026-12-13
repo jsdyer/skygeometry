@@ -11,6 +11,7 @@
     <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("sky-embed")</script>
     <script type="module" src="./app.mjs"></script>
     <script type="module" src="./wheel.mjs"></script>
+    <script type="module" src="./light.mjs"></script>
     {{VISIT_COUNTER}}
   </head>
   <body data-tool-id="{{TOOL_ID}}">
@@ -21,6 +22,58 @@
       ><a href="{{SOURCE_URL}}">Source &amp; guide</a>
     </header>
     <main id="main">
+      <nav class="sky-nav" aria-label="Sky Geometry views">
+        <a href="#play" id="normal-view">Star wheel &amp; calculator</a>
+        <a href="#lightyears" id="light-view">Birth-year light</a>
+      </nav>
+      <section id="lightyears" hidden>
+        <p class="eyebrow">Sky Geometry &nbsp; / &nbsp; Light travel time</p>
+        <h1>How far has your light travelled?</h1>
+        <p>Choose a year. Follow light leaving Earth to the nearby stars it could be reaching today.</p>
+        <p id="ly-status" role="status">Opening the nearby star catalogue…</p>
+        <div id="ly-body" hidden>
+          <div class="ly-grid">
+            <div class="ly-form">
+              <div class="ly-pair">
+                <label>Birth year or event<input type="number" id="ly-year" step="1" required></label>
+                <label>Show stars<select id="ly-filter">
+                  <option value="all">All nearby stars</option>
+                  <option value="named">Named stars</option>
+                  <option value="bright">Magnitude 6 or brighter</option>
+                  <option value="rises">Rise above my horizon</option>
+                </select></label>
+              </div>
+              <input type="range" id="ly-slider" aria-label="Slide through departure years">
+              <div class="ly-examples"><button data-light-year="1969">Moon landing</button><button data-light-year="1986">Expo 86</button><button data-light-year="2010">Vancouver 2010</button></div>
+              <div id="ly-answer" aria-live="polite">
+                <p id="ly-distance"></p><p id="ly-summary"></p>
+              </div>
+              <label id="ly-choice">Choose a star<select id="ly-pick"></select></label>
+              <p id="ly-info"></p>
+              <div class="ly-pair">
+                <label>Observe from<select id="ly-place"></select></label>
+                <button id="ly-follow">Find on star wheel</button>
+              </div>
+              <p id="ly-observe"></p>
+            </div>
+            <figure>
+              <canvas id="ly-map" width="900" height="900" role="img" aria-label="Light travel distances"></canvas>
+              <figcaption>Earth is at the centre. The turquoise ring marks the light’s distance. Pick a dot to explore its year. Directions around the ring follow right ascension, with 0 hours at the top. Declination is omitted.</figcaption>
+            </figure>
+          </div>
+          <div class="ly-find">
+            <label>Or find a star by name or catalogue number<input type="search" id="ly-search" placeholder="Try Vega, Sirius or HIP 87937" maxlength="60" autocomplete="off"></label>
+            <div id="ly-found"></div>
+          </div>
+          <details>
+            <summary>How close is a match? &nbsp; · &nbsp; Data and limitations</summary>
+            <p id="ly-method"></p>
+            <p>A light-year is the distance light travels in one Julian year. We multiply the recorded distance in parsecs by 3.26156 and count those years back from today in UTC. The band uses all dates in the chosen year through today. A signal would need to travel unobstructed in the star’s direction.</p>
+            <p>These are approximate matches. Distance errors and stellar motion can change the arrival year. The chart uses fixed J2000 positions and leaves out one angular dimension. Use the star wheel for the local sky. Multiple components of a system may appear separately. Apparent magnitude describes brightness seen from Earth, with smaller numbers brighter.</p>
+            <p>Adapted from <a href="https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT">David Nash’s HYG 4.1</a>. CoolCode selected columns, sorted by distance and retained entries within 50 parsecs. <a href="./data/nearby.json">Download the adapted catalogue</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Your year and star searches stay in this tab.</p>
+          </details>
+        </div>
+      </section>
       <section class="hero">
         <div>
           <p class="eyebrow">Observing desk · {{TITLE}}</p>
