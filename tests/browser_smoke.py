@@ -172,6 +172,12 @@ def main():
                     page.click("#ly-found button")
                     assert "4.23" in page.locator("#ly-pick option:checked").text_content()
                     assert "below the horizon" in page.inner_text("#ly-observe")
+                    page.fill("#ly-sent","2000-01-01")
+                    assert "2008" in page.inner_text("#ly-back")
+                    page.click("#ly-now")
+                    assert page.input_value("#ly-sent") != "2000-01-01"
+                    page.click("#ly-event")
+                    assert page.input_value("#ly-sent") == page.input_value("#ly-year")+"-01-01"
                     page.fill("#ly-search","Vega")
                     page.click("#ly-found button")
                     page.click("#ly-follow")

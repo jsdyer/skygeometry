@@ -61,6 +61,25 @@
               <figcaption>Earth is at the centre. The turquoise ring marks the light’s distance. Pick a dot to explore its year. Directions around the ring follow right ascension, with 0 hours at the top. Declination is omitted.</figcaption>
             </figure>
           </div>
+          <section class="ly-flight" aria-labelledby="ly-flight-title">
+            <h2 id="ly-flight-title">When could an answer get back?</h2>
+            <p>Imagine a flash from Earth and a light signal sent straight back from <strong id="ly-destination"></strong>. Try different departure dates or choose another star above.</p>
+            <div class="ly-launch">
+              <label>Send from Earth (UTC)<input type="date" id="ly-sent" min="1800-01-01" max="2200-12-31" required></label>
+              <button id="ly-event">Use chosen year</button>
+              <button id="ly-now">Send today</button>
+            </div>
+            <div id="ly-route">
+              <div class="ly-track" aria-hidden="true"><i></i></div>
+              <div class="ly-times">
+                <span>Earth<output id="ly-from"></output></span>
+                <span>At star<output id="ly-there"></output></span>
+                <span>Back home<output id="ly-back"></output></span>
+              </div>
+            </div>
+            <p id="ly-trip" role="status"></p>
+            <small>Estimates use the catalogue distance, a departure at midnight UTC and an instant reply. Distance uncertainty and motion can shift these years. The example assumes no actual transmitter or life at the star. Your date stays in your browser.</small>
+          </section>
           <div class="ly-find">
             <label>Or find a star by name or catalogue number<input type="search" id="ly-search" placeholder="Try Vega, Sirius or HIP 87937" maxlength="60" autocomplete="off"></label>
             <div id="ly-found"></div>

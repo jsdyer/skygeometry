@@ -80,3 +80,16 @@
 .ly-find input{max-width:35rem}
 @media(max-width:790px){.ly-grid{grid-template-columns:minmax(0,1fr)}.sky-nav a{font-size:.9rem;padding:.5rem;flex:1 1 auto}.ly-examples button{font-size:.86rem;flex:auto}}
 @media(max-width:440px){.ly-pair{grid-template-columns:1fr}.ly-grid{gap:.5rem}#lightyears button{padding:.5rem}}
+
+.ly-flight{padding:clamp(.95rem,3vw,1.8rem);background:#0d1b35;border:1px solid #40537a;border-radius:1rem;margin:1rem 0}
+.ly-flight h2{margin:0 0 .6rem;color:#e1f6ff;font:500 clamp(1.4rem,3vw,2rem) Georgia,serif}
+.ly-flight small{display:block;line-height:1.55;color:#afc6d9}
+.ly-launch{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin:.75rem 0}
+#lightyears .ly-launch label{margin:0;min-width:0}
+#ly-route{padding:1rem 0 .55rem;max-width:51rem}
+.ly-track{margin:0 2.2rem .8rem;background:linear-gradient(90deg,#91f2df var(--completed),#415471 var(--completed));height:4px;position:relative}
+.ly-track:before,.ly-track:after,.ly-track i{content:'';position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#89c7ff;box-shadow:0 0 0 3px #12203a}
+.ly-track:after{left:100%}.ly-track i{left:50%;background:#ffd085;box-shadow:0 0 14px #f7b955}
+.ly-times{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:.9rem;line-height:1.55;color:#cfdfef}
+.ly-times span{text-align:center}.ly-times span:first-child{justify-self:start}.ly-times span:last-child{justify-self:end}
+.ly-times output{display:block;color:#ffda99;font-size:clamp(1rem,2.2vw,1.35rem);font-weight:600}

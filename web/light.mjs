@@ -1,5 +1,5 @@
 import {config} from './config.mjs';
-import {describe,matchStars,shell,polar} from './light-model.mjs';
+import {describe,matchStars,shell,polar,journey} from './light-model.mjs';
 import {followNearby} from './wheel.mjs';
 const get=id=>document.getElementById('ly-'+id);
 const panel=document.getElementById('lightyears'), year=get('year'), slider=get('slider');
@@ -49,12 +49,31 @@ function draw(){
   caption('Outer ring · '+max+' light-years',0,220,'#afcae5');
   canvas.setAttribute('aria-label','Earth at centre. Light from '+year.value+' reaches '+near.toFixed(2)+' to '+far.toFixed(2)+' light-years. Selected '+point(active));
 }
+const when=instant=>new Date(instant).getUTCFullYear();
+function flight(){
+  const input=get('sent');
+  get('destination').textContent=active.name;
+  const trip=input.validity.valid&&journey(input.value,active.ly,now);
+  get('route').hidden=!trip;
+  if(!trip){get('trip').textContent='Choose a valid date between 1800 and 2200.';return}
+  get('from').textContent=when(trip.sent);
+  get('there').textContent='≈ '+when(trip.arrives);
+  get('back').textContent='≈ '+when(trip.returns);
+  get('route').style.setProperty('--completed',(100*trip.fraction)+'%');
+  const phase={waiting:'Departure is in the future.',outbound:'The flash would still be on the way to the star.',return:'The reply would be on its way back.',home:'The reply could already have reached Earth.'};
+  get('trip').textContent=phase[trip.phase]+' Round trip ≈ '+(active.ly*2).toFixed(2)+' years.';
+}
+function startYear(){
+  get('sent').value=slider.value+'-01-01';
+  flight();
+}
 function choose(){
   active=hits.find(s=>s.id===+pick.value)||hits[0];
   const height=90-Math.abs(city().latitude-active.dec);
   get('info').textContent=label(active)+' · '+active.con+' · magnitude '+active.mag.toFixed(1)+'. Light reaching it today would have left Earth around '+active.left+'.';
   get('observe').textContent=(height>0?'Climbs to about '+height.toFixed(1)+'° above the horizon.':'Stays below the horizon at this latitude. Try a different star.')+
     (active.mag>6?' Generally too faint for the unaided eye.':' Visibility depends on sky conditions.');
+  if(!get('sent').value||get('sent').dataset.auto==='yes')startYear();else flight();
   draw();
 }
 function update(id){
@@ -106,6 +125,10 @@ async function load(){
     config.locations.forEach((p,i)=>place.add(new Option(p.name,i)));
     place.value=document.getElementById('sky-place').value;
     get('status').hidden=true;get('body').hidden=false;
+    get('sent').dataset.auto='yes';
+    get('sent').oninput=()=>{get('sent').dataset.auto='no';flight()};
+    get('event').onclick=()=>{get('sent').dataset.auto='yes';startYear()};
+    get('now').onclick=()=>{get('sent').dataset.auto='no';get('sent').value=today;flight()};
     update();
     year.oninput=()=>update();
     year.onchange=()=>{if(!year.value||!year.validity.valid)year.reportValidity()};

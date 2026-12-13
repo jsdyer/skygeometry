@@ -25,3 +25,15 @@ export function polar(star,radius) {
   const angle=star.ra*Math.PI/12;
   return [Math.sin(angle)*star.ly*radius,-Math.cos(angle)*star.ly*radius];
 }
+
+// Elapsed time in UTC, to match describe(). Residence time at the star is zero.
+export function journey(day,ly,now){
+  const sent=Date.parse(day+'T00:00:00Z');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(sent)||
+     new Date(sent).toISOString().slice(0,10)!==day||
+     !Number.isFinite(ly)||ly<=0||!Number.isFinite(now))return null;
+  const leg=ly*yearMs;
+  const arrives=sent+leg,returns=sent+2*leg;
+  const phase=now<sent?'waiting':now<arrives?'outbound':now<returns?'return':'home';
+  return {sent,arrives,returns,phase,fraction:Math.min(1,Math.max(0,(now-sent)/(2*leg)))};
+}
