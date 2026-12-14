@@ -908,3 +908,24 @@ details {margin-top:.9rem}
  .plot {padding:.8rem}
  input[type=datetime-local]{min-width:0;max-width:100%}
 }
+.legend #ridge-key:before {
+  background: transparent;
+  border-top: 2px dashed #79f6ee;
+  width: 1.4rem;
+  height: .2rem;
+  border-radius: 0;
+}
+#terrain {
+  border: 1px solid #675976;
+  border-radius: .65rem;
+  padding: .85rem 1rem;
+  margin-top: .75rem;
+  scroll-margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+#terrain-reading { margin-bottom: .7rem; }
+#ridge-answer { color: #94f5eb; font-size: 1.13rem; }
+#ridge-heights { margin: .25rem 0; }
+#terrain-info { color: var(--muted); font-size: .88rem; }
+#terrain .actions { margin-top: .65rem; align-items: center; font-size: .9rem; }
+#next-ridge { margin-top: .35rem; }

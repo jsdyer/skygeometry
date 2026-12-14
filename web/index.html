@@ -141,6 +141,7 @@
             <p class="muted" id="plot-range"></p>
             <div class="legend">
               <span class="legend-target">Target height</span>
+              <span id="ridge-key" hidden>Terrain in the target’s direction</span>
               <span class="legend-night">Astronomical night</span>
               <span class="legend-twilight">Twilight</span>
               <span class="legend-day">Sun up</span>
@@ -160,6 +161,21 @@
               max="144"
               value="0"
             /><output id="cursor-value" for="cursor"></output>
+            <div id="terrain" tabindex="-1">
+              <div id="terrain-reading" hidden>
+                <strong id="ridge-answer"></strong>
+                <p id="ridge-heights"></p>
+                <button id="next-ridge" type="button" hidden></button>
+              </div>
+              <div id="terrain-info" role="status"></div>
+              <div class="actions">
+                <input type="file" id="skyline-file" accept=".json,application/json" hidden />
+                <button type="button" id="use-site" hidden>Use skyline location</button>
+                <button type="button" id="load-skyline">Load skyline JSON</button>
+                <button type="button" id="remove-skyline" class="quiet" hidden>Remove skyline</button>
+                <a id="get-skyline" href="https://coolcode.ca/sunledger/horizon/?place=banff&amp;day=2026-12-21">Get a skyline from Sun Ledger →</a>
+              </div>
+            </div>
             <div class="actions jump"><button id="high" type="button">Highest in darkness</button><button id="low" type="button">Lowest point</button><button id="start" type="button">Start time</button></div>
             <p class="muted" id="dark-summary"></p>
             <div id="events" class="events"></div>
@@ -422,15 +438,15 @@
           <h2>Read the horizon</h2>
           <p>
             Altitude is 0° at a level horizon and 90° overhead. Azimuth runs
-            clockwise from true north through east (90°), south (180°) and west (270°). Buildings,
-            terrain, clouds and light pollution are not modeled. Refraction is
+            clockwise from true north through east (90°), south (180°) and west (270°). Load a skyline from Sun Ledger to estimate the terrain in that direction on the 24-hour chart.
+            Trees, buildings, clouds and light pollution can still block the view. Refraction is
             an approximate standard-atmosphere correction.
           </p>
         </article>
         <article>
           <h2>Your observing notes stay yours</h2>
           <p>
-            CSVs stay in this tab. A Nightfinder link can include the site, target and selected time in its address. Tick the box to include a custom site. Anyone with that link can read those values, including in browser history. Location is saved
+            CSV and skyline files stay in this tab. Links from Sun Ledger contain the public site and its terrain heights. A Nightfinder link can include the site, target and selected time in its address. Tick the box to include a custom site. Anyone with that link can read those values, including in browser history. Location is saved
             only when you choose “Remember location.” Location permission is
             optional. The shared CoolCode counter receives aggregate page opens,
             not your location or targets.

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import os
 import shutil
 from urllib.parse import urlsplit,parse_qs
@@ -85,7 +86,7 @@ def main():
                 page.wait_for_selector("#demo-note")
                 comparison=page.locator('nav.demos a[href="https://coolcode.ca/connections/orion/"]')
                 assert comparison.is_visible() and "Langley and Halifax" in comparison.inner_text()
-                assert "below the horizon" in page.inner_text("#cursor-value")
+                assert "below the level horizon" in page.inner_text("#cursor-value")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.click("#high")
                 assert "35.5°" in page.inner_text("#cursor-value")
@@ -190,6 +191,30 @@ def main():
                     page.click("#normal-view")
                     page.wait_for_selector("#sky-disc")
                 assert not any("variables." in u or "aavso.org" in u for u in requests)
+                # A local file can only affect its own observer.
+                page.goto(base+"#demo=orion")
+                page.wait_for_selector("#demo-note")
+                data=dict(format="sunledger-skyline-v1", model="PVGIS", latitude=51.1784,
+                    longitude=-115.5708, timeZone="America/Edmonton",
+                    bearings="degrees-clockwise-from-true-north", heights="degrees-above-horizontal",
+                    samples=[[i*7.5,10+i%6] for i in range(48)])
+                def upload(profile):
+                    page.set_input_files("#skyline-file", {"name":"skyline.json",
+                        "mimeType":"application/json","buffer":json.dumps(profile).encode()})
+                upload(data)
+                page.wait_for_selector("#use-site")
+                assert page.locator("#ridge-line").count()==0
+                page.click("#use-site")
+                page.wait_for_selector("#ridge-line")
+                assert "PVGIS" in page.inner_text("#terrain-info")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.fill("#longitude","-115.57081")
+                assert page.locator("#ridge-line").count()==0
+                page.press("#longitude","Tab")
+                assert page.is_visible("#use-site")
+                upload(dict(data,bearings="magnetic"))
+                page.wait_for_function("document.querySelector('#terrain-info').textContent.includes('true north')")
+                assert page.is_hidden("#use-site")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: known coordinates, reverse transform, curve, CSV, opt-in storage and mobile layout")

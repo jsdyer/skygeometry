@@ -1,3 +1,4 @@
+import { maxSkylineBytes, readSkyline, sameSite, ridgeAt } from "./skyline.mjs";
 import { localFormatter } from "./local-time.mjs";
 import { highestDark, light, localInstant, parsePlan, planFragment } from "./plan.mjs";
 import { config } from "./config.mjs";
@@ -149,8 +150,109 @@ function invalidateBatch() {
   $("csv-download").hidden=true;
   $("csv-status").textContent="";
 }
+let profile = null, ridges = [], skylineError = "", selection = 0;
+
+function refreshTerrain() {
+  const ready = $("notice").hidden;
+  const matched = ready && sameSite(profile, current);
+  ridges = matched ? points.map(p => ridgeAt(profile.angles, p.azimuth)) : [];
+  $("ridge-key").hidden = $("terrain-reading").hidden = !matched;
+  $("use-site").hidden = !profile || matched;
+  $("remove-skyline").hidden = !profile;
+  $("load-skyline").textContent = profile ? "Replace skyline" : "Load skyline JSON";
+  $("get-skyline").hidden = Boolean(profile);
+  const info = $("terrain-info");
+  const place = matched && profile.name ? profile.name : current?.label;
+  if (place) $("plot-place").textContent = place + " · 24 hours";
+  if (!profile) {
+    info.textContent = skylineError || "Could a ridge block your view? Compare a Sun Ledger skyline here. The file stays on this device.";
+    return;
+  }
+  const site = profile.latitude + "°, " + profile.longitude + "°";
+  if (!matched) {
+    info.textContent = "Skyline paused. " + (ready ? "The coordinates differ. " : "Calculate again or choose the file’s location. ") +
+      "Use " + site + " to keep the start time and compare terrain.";
+    return;
+  }
+  info.textContent = profile.model + " terrain · " + profile.angles.length + " bearings at " + site +
+    (profile.retrieved ? " · " + profile.retrieved : "") +
+    ". Heights between bearings are estimated. Nearby trees and buildings may be missing. Rise and set times use the level horizon." +
+    (profile.model === "PVGIS" ? " © European Union, Joint Research Centre." : " Mapzen Terrain Tiles on AWS.");
+}
+
+function terrainReading(index) {
+  if (!ridges.length) return "";
+  const p = points[index], ridge = ridges[index];
+  const next = $("next-ridge");
+  next.hidden = true;
+  let answer, heights = "";
+  if (ridge === null) {
+    answer = "No compass direction at this point.";
+  } else {
+    const gap = p.altitude - ridge;
+    answer = Math.abs(gap) < .005 ? "At the estimated ridge line" :
+      Math.abs(gap).toFixed(2) + "° " + (gap > 0 ? "above" : "below") + " the estimated ridge";
+    heights = "Target " + p.altitude.toFixed(2) + "° · Terrain " + ridge.toFixed(2) + "° relative to level.";
+    if (gap <= 0) {
+      const i = points.findIndex((q,j) => j > index && ridges[j] !== null && q.altitude > ridges[j]);
+      if (i >= 0) {
+        next.hidden = false;
+        next.textContent = "Next point above the ridge · " + fmt(points[i].date, {year:undefined});
+        next.onclick = () => { inspect(i); $("cursor").focus({preventScroll:true}); };
+      }
+    }
+  }
+  $("ridge-answer").textContent = answer;
+  $("ridge-heights").textContent = heights;
+  return ". " + answer + ". " + heights;
+}
+
+function replaceSkyline(next, error = "") {
+  profile = next;
+  skylineError = error;
+  // A reload after removal must not restore a link's original profile.
+  const url = new URL(window.location.href);
+  const params = new URLSearchParams(url.hash.slice(1));
+  if (params.has("skyline")) {
+    params.delete("skyline");
+    url.hash = params;
+    history.replaceState(null, "", url);
+  }
+  refreshTerrain();
+  if (points.length) { drawChart(); cursor(); }
+}
+
+$("load-skyline").onclick = () => $("skyline-file").click();
+$("skyline-file").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const id = ++selection;
+  e.target.value = "";
+  try {
+    if (file.size > maxSkylineBytes) throw Error("Skyline files must be 64 KiB or smaller.");
+    const parsed = readSkyline(await file.text());
+    if (selection === id) replaceSkyline(parsed);
+  } catch (e) {
+    if (selection === id) replaceSkyline(null, e.message);
+  }
+};
+$("remove-skyline").onclick = () => {
+  selection++;
+  replaceSkyline(null);
+  $("load-skyline").focus();
+};
+$("use-site").onclick = () => {
+  clearDemo();
+  $("latitude").value = profile.latitude;
+  $("longitude").value = profile.longitude;
+  $("place").value = "custom";
+  zoneChange(profile.timeZone);
+  if (calculate()) $("chart-title").focus();
+};
+
 function pending() {
   warning("Settings changed. Calculate again to update the chart and conversion.");
+  if (ridges.length) { refreshTerrain(); drawChart(); cursor(); }
   $("download-curve").disabled=true;
   $("include-site").checked=false;
   $("night").removeAttribute("href");
@@ -171,7 +273,7 @@ function calculate() {
     $("separation-result").textContent="";
     invalidateBatch();
     const place=selectedPlace();
-    $("plot-place").textContent=(place?.name || options.latitude+"°, "+options.longitude+"°")+" · 24 hours";
+    current.label = place?.name || options.latitude+"°, "+options.longitude+"°";
     $("chart-title").textContent=targetName();
     $("demo-note").hidden=!activeDemo;
     $("demo-note").textContent=activeDemo?.hint || "";
@@ -223,6 +325,7 @@ function calculate() {
     );
     $("precision").textContent =
       `${options.epoch === "J2000" ? "J2000 precession and nutation are included." : "Coordinates use the true equator of the observation date."} Fixed direction: no proper motion, parallax or aberration. ${options.refraction ? "Standard refraction is approximate, especially close to the horizon." : "Atmospheric refraction is off."}`;
+    refreshTerrain();
     drawChart();
     $("events").replaceChildren(
       ...crossings.map((e) => element("span", `${e.kind}: ${fmt(e.date)}`)),
@@ -337,6 +440,13 @@ function drawChart() {
       ),
     );
   }
+  if (ridges.length) {
+    const d = ridges.map((alt, i) => alt === null ? "" :
+      (i && ridges[i - 1] !== null ? "L" : "M") + x(i).toFixed(2) + " " + y(alt).toFixed(2)
+    ).join(" ");
+    chart.append(svg("path", { id:"ridge-line", d, fill:"none", stroke:"#79f6ee",
+      "stroke-width":2, "stroke-dasharray":"5 3" }));
+  }
   const ticks=width<430?2:4;
   for (let i = 0; i <= ticks; i++) {
     const index = Math.round((i * (points.length - 1)) / ticks),
@@ -391,7 +501,9 @@ function drawChart() {
   $("chart").replaceChildren(chart);
   $("chart").setAttribute(
     "aria-label",
-    `Target altitude for 24 hours from ${fmt(current.date)} in ${current.timeZone}. Use the following slider or table for exact values.`,
+    `Target altitude for 24 hours from ${fmt(current.date)} in ${current.timeZone}. ` +
+      (ridges.length ? "The dashed line shows estimated terrain in the target’s direction. " : "") +
+      "Use the slider to inspect each sample.",
   );
 }
 function inspect(i) {
@@ -413,10 +525,10 @@ function cursor() {
   const index=Number($("cursor").value), p=points[index];
   const time=localFormatter("en-CA",{timeZone:current.timeZone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"shortOffset"}).format(new Date(p.date));
   const bearing=p.azimuth===null?"Bearing undefined":p.azimuth.toFixed(1)+"° "+compass(p.azimuth);
-  const label=time+" · "+light(p.sunAltitude)+" · "+Math.abs(p.altitude).toFixed(1)+"° "+
-    (p.altitude<0?"below":"above")+" the horizon · "+bearing;
+  const label=time+" · "+light(p.sunAltitude)+" · "+
+    (ridges.length ? "" : Math.abs(p.altitude).toFixed(1)+"° "+(p.altitude<0?"below":"above")+" the level horizon · ")+bearing;
   $("cursor-value").textContent=label;
-  $("cursor").setAttribute("aria-valuetext",label);
+  $("cursor").setAttribute("aria-valuetext",label + terrainReading(index));
   const x=42+((Date.parse(p.date)-Date.parse(points[0].date))/86400000)*(plotWidth-60),
         y=16+((90-p.altitude)/180)*219;
   $("chart-cursor")?.setAttribute("x1",x);
@@ -747,8 +859,18 @@ function loadLink(focus=false){
       $("coord1").value=place.ra.toFixed(12);
       $("coord2").value=place.dec.toFixed(12);
     }
+    selection++;
+    profile = null;
+    skylineError = "";
+    if (params.has("skyline")) {
+      try { profile = readSkyline(params.get("skyline")); }
+      catch (e) { skylineError = e.message; }
+    }
     activeDemo=demo;
-    if(calculate()&&focus)$("chart-title").focus();
+    if(calculate() && (focus || profile)) {
+      $("chart-title").focus({preventScroll:true});
+      $("plot-place").scrollIntoView({block:"start"});
+    }
   }catch(e){
     calculate();
     pending();

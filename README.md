@@ -7,6 +7,7 @@ collector is required.
 
 <!-- coolcode:guide -->
 Choose **Birth-year light** to trace light from a year to matching stars and find one on the local sky. Try a round trip to Proxima Centauri from an event date, then see how the return year changes for Vega. Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
+Try **Orion over Banff** from Sun Ledger’s Terrain sunrise page on December 21, 2026. The nebula starts above level but behind a ridge. Choose **Next point above the ridge** to see when the gap opens. To use your own terrain, select **Load skyline JSON** below the chart.
 <!-- /coolcode:guide -->
 
 ## Birth-year light
@@ -37,6 +38,14 @@ Start with [Orion from Langley and Halifax at the same moment](https://coolcode.
 
 Sky Geometry answers where to point and converts either way between catalogue and horizon coordinates. [Nightfinder](https://coolcode.ca/nightfinder/) compares observing nights, Moon and planets, local obstructions and camera framing. The chart link carries a fixed J2000 direction and the inspected instant. Nightfinder selects its nearest time sample and applies its own planner settings. Sky Geometry reads the same fragment fields in return. Neither link transfers a horizon, CSV, refraction preference or camera profile.
 
+## Compare a target with terrain
+
+Open [Banff in Terrain sunrise](https://coolcode.ca/sunledger/horizon/?place=banff&day=2026-12-21) and follow **Try Orion over Banff in Sky Geometry**. At 02:30 UTC on December 22 the Orion Nebula is 7.15° above level and the terrain in that direction reaches 9.83°. The first ten-minute sample above the ridge is 02:50 UTC. At 03:00 UTC the target clears the ridge by about 2.02°. A gap is the difference between unrounded angles. The exact instant of clearance can fall between samples.
+
+For another site, download **Save skyline JSON** in Sun Ledger and choose **Load skyline JSON** in [Sky Geometry](https://coolcode.ca/skygeometry/#terrain). If either coordinate differs, the chart pauses the comparison. Choose **Use skyline location** to move to that point and preserve the start instant. Changing targets keeps the terrain for identical coordinates. **Remove skyline** clears the file or the profile in the current link.
+
+The dashed line follows terrain at the target’s changing azimuth. Sky Geometry interpolates linearly between adjacent heights, wrapping through true north. A 5° target due east at Banff sits 8.4° below the 13.4° ridge. Undefined bearings have no terrain estimate. The line uses the loaded terrain grid, which can miss trees, buildings and narrow ridges. Rise and set events, the star wheel, darkness shortcuts and CSV exports still use the level horizon. The refraction setting affects the target’s height. It does not change the terrain.
+
 ## What it calculates
 
 - **RA/Dec → Alt/Az and back:** decimal or sexagesimal input; RA explicitly in hours
@@ -60,7 +69,7 @@ Sky Geometry answers where to point and converts either way between catalogue an
   beginning with spreadsheet formula characters are prefixed with an apostrophe.
 
 These are **fixed-direction** calculations. Proper motion, parallax, annual aberration,
-moving-object ephemerides, terrain/obstructions, weather and light pollution are not
+moving-object ephemerides, local obstructions, weather and light pollution are not
 applied. Do not use static star presets to predict a moving Solar System body. The
 refraction option uses an approximate standard atmosphere and is least reliable close
 to the horizon. Numerical digits aid comparison, not a claim of measured accuracy.
@@ -71,6 +80,8 @@ selected date, timezone and frame printed above every result.
 
 ## Privacy
 
+Skyline JSON files are read locally in memory. A Sun Ledger preset link includes the public viewpoint, time, target and skyline in the URL fragment. Anyone with the link can read it. Sky Geometry does not follow URLs in files or send skyline data to Nightfinder.
+
 A Nightfinder link for a public preset includes its coordinates, time zone, selected UTC time, J2000 coordinates and target name in the URL fragment. For other sites the link omits all settings until the visitor ticks the location box. A fragment stays out of the HTTP request, but anyone who receives the link can read it, and browser history can retain it. Example fields are `#lat=49.105&lon=-122.658&zone=America%2FVancouver&at=2026-12-21T02%3A00%3A00Z&ra=5.58813889&dec=-5.39111111&name=M42`. RA is in hours and the input instant resolves to whole seconds. CSVs stay in tab memory. Location permission is optional.
 Coordinates are saved only after **Remember location**; **Forget saved location**
 removes `coolcode:skygeometry:location`. The app does not save targets or lists to local storage. Geolocation
@@ -78,6 +89,8 @@ is provided by the browser/device; this app does not send the result to a server
 The shared CoolCode counter receives aggregate page opens, not observing inputs.
 
 ## Expand or customize
+
+The skyline reader in `web/skyline.mjs` accepts Sun Ledger v1 JSON up to 64 KiB. PVGIS files have 48 pairs and Mapzen files have 360. Each pair gives the bearing clockwise from true north and the height above horizontal in degrees. To add a terrain model, update both the reader and Sun Ledger’s `web/horizon/skyline.mjs` exporter, check spacing and units against an independent bearing, then extend `tests/skyline.test.mjs` in both tools. Run the build and browser checks below. Publish the reader before the new exporter. Existing files need no data refresh.
 
 To reproduce the dated HYG subset run `python3 scripts/nearby.py /path/to/hygdata_v41.csv` with the HYG 4.1 CSV from the source above. Review any edition, hash, licence and distance cut changes in the importer before replacing this static reference. The tab derives the earliest year from the file and updates departure years locally.
 
