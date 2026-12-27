@@ -37,3 +37,16 @@ export function journey(day,ly,now){
   const phase=now<sent?'waiting':now<arrives?'outbound':now<returns?'return':'home';
   return {sent,arrives,returns,phase,fraction:Math.min(1,Math.max(0,(now-sent)/(2*leg)))};
 }
+
+// Transfer only a simulated number of whole birthdays, never the departure date.
+export function birthdays(sent,now){
+  const utc=new Date(now).toISOString().slice(0,10);
+  const start=new Date(sent).toISOString().slice(0,10);
+  return +utc.slice(0,4)-Number(start.slice(0,4))-(utc.slice(5)<start.slice(5)?1:0);
+}
+export function radioTrip(target,sent,now,limit){
+  const age=birthdays(sent,now);
+  if(age<0||age>limit)return null;
+  const params=new URLSearchParams({radio:age,target,view:'play'});
+  return {age,href:'./starlisten/#'+params};
+}

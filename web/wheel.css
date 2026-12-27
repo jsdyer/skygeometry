@@ -93,3 +93,12 @@
 .ly-times{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:.9rem;line-height:1.55;color:#cfdfef}
 .ly-times span{text-align:center}.ly-times span:first-child{justify-self:start}.ly-times span:last-child{justify-self:end}
 .ly-times output{display:block;color:#ffda99;font-size:clamp(1rem,2.2vw,1.35rem);font-weight:600}
+
+#ly-radio:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;margin:.75rem 0 1rem;border-left:3px solid #ffca7e;background:#152e51;padding:1rem;border-radius:.35rem .8rem .8rem .35rem}
+#ly-radio strong{color:#ffe2a6}
+#lightyears #ly-radio-note{font-size:.92rem;margin:.2rem 0 0}
+#ly-radio div{flex:1 1 360px}
+#ly-radio a{color:#9df6e5;min-height:44px;display:inline-flex;align-items:center}
+#ly-radio #ly-play{padding:.6rem .8rem;background:#a3eee0;color:#122642;font-weight:700;border-radius:.5rem;text-decoration:none}
+#ly-radio a:hover{text-decoration:underline}
+@media(max-width:600px){.sky-nav a{flex:1 1 27%;text-align:center;font-size:.84rem;padding:.42rem .23rem}}

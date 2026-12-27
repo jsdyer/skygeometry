@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {describe,shell,polar,matchStars,journey} from '../web/light-model.mjs';
+import {describe,shell,polar,matchStars,journey,radioTrip,birthdays} from '../web/light-model.mjs';
 const now=Date.UTC(2026,11,13);
 const db=JSON.parse(readFileSync('web/data/nearby.json','utf8'));
 const stars=db.stars.map(r=>describe(r,now));
@@ -36,4 +36,17 @@ test('light signal legs use UTC and an instantaneous return at the target',()=>{
  assert.equal(f(0).returns,Date.UTC(2008,1,29));
  assert.equal(journey('2001-02-29',4,now),null);
  assert.equal(journey('',4,now),null);
+});
+
+test('Birthday radio uses whole UTC birthdays and never includes a personal date',()=>{
+  assert.equal(birthdays(Date.UTC(1985,11,13),now),41);
+  assert.equal(birthdays(Date.UTC(1985,11,14),now),40);
+  const target='HIP91262';
+  assert.deepEqual(radioTrip(target,Date.UTC(1976,4,6),now,100),{
+    age:50,href:'./starlisten/#radio=50&target=HIP91262&view=play'
+  });
+  assert.equal(radioTrip(target,now,now,100).age,0);
+  assert.equal(radioTrip(target,Date.UTC(2027,0,1),now,100),null);
+  assert.equal(radioTrip(target,Date.UTC(1800,0,1),now,100),null);
+  assert.equal(radioTrip(target,Date.UTC(1980,0,1),now,10),null);
 });

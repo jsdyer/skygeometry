@@ -1,0 +1,30 @@
+{
+  "id": "starlisten",
+  "title": "Star Listen",
+  "description": "Could a radio reply from Vega reach you by age 50? Send a pretend message at birth, then explore the real telescope logs.",
+  "category": "field-kit",
+  "tags": [
+    "astronomy",
+    "SETI",
+    "telescope",
+    "radio",
+    "stars",
+    "Milky Way",
+    "Parkes",
+    "Green Bank",
+    "Proxima Centauri",
+    "Vega",
+    "birthday",
+    "light years",
+    "radio travel time"
+  ],
+  "icon": "sparkles",
+  "url": "/starlisten/",
+  "source": "https://github.com/jsdyer/starlisten",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "reference",
+    "detail": "Breakthrough Listen 2019 observation tables and event group files. Target labels can include calibrators and objects other than stars."
+  }
+}

@@ -25,6 +25,7 @@
       <nav class="sky-nav" aria-label="Sky Geometry views">
         <a href="#play" id="normal-view">Star wheel &amp; calculator</a>
         <a href="#lightyears" id="light-view">Birth-year light</a>
+        <a href="./starlisten/">Birthday radio ↗</a>
       </nav>
       <section id="lightyears" hidden>
         <p class="eyebrow">Sky Geometry &nbsp; / &nbsp; Light travel time</p>
@@ -38,6 +39,7 @@
                 <label>Birth year or event<input type="number" id="ly-year" step="1" required></label>
                 <label>Show stars<select id="ly-filter">
                   <option value="all">All nearby stars</option>
+                  <option id="ly-radio-filter" value="radio" hidden>Radio targets</option>
                   <option value="named">Named stars</option>
                   <option value="bright">Magnitude 6 or brighter</option>
                   <option value="rises">Rise above my horizon</option>
@@ -78,7 +80,15 @@
               </div>
             </div>
             <p id="ly-trip" role="status"></p>
-            <small>Estimates use the catalogue distance, a departure at midnight UTC and an instant reply. Distance uncertainty and motion can shift these years. The example assumes no actual transmitter or life at the star. Your date stays in your browser.</small>
+            <aside id="ly-radio" hidden>
+              <div>
+                <strong>Could a radio reply beat your birthday?</strong>
+                <p id="ly-radio-note"></p>
+              </div>
+              <a id="ly-play" href="./starlisten/">Birthday radio →</a>
+              <a id="ly-log" href="./starlisten/#record=HIP91262">Telescope log →</a>
+            </aside>
+            <small>Estimates use the catalogue distance, a departure at midnight UTC and an instant reply. Distance uncertainty and motion can shift these years. The example assumes no actual transmitter or life at the star. Your date stays in your browser. Birthday radio links include only a star ID and a simulated whole age after the # sign.</small>
           </section>
           <div class="ly-find">
             <label>Or find a star by name or catalogue number<input type="search" id="ly-search" placeholder="Try Vega, Sirius or HIP 87937" maxlength="60" autocomplete="off"></label>

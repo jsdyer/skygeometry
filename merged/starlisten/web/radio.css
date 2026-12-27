@@ -1,0 +1,128 @@
+#modes {display:flex;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:14px;background:#162947;margin-left:auto}
+#modes a {padding:9px 16px;border-radius:10px;text-decoration:none;font-size:.94rem;font-weight:700;color:#c6d9ff}
+#modes a[aria-current] {background:var(--link);color:var(--bg)}
+#modes a:hover {text-decoration:underline}
+.radio-title {padding:4px 0 18px}
+.radio-title h1 {font-size:clamp(2.2rem,4vw,3.4rem);margin:10px 0 8px}
+.radio-title .intro {max-width:82ch}
+.radio-title [data-coolcode-commitments] {margin-top:4px}
+#radioBoard {
+  display:grid;
+  grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);
+  grid-template-areas:'image controls' 'image question' 'age question' 'counts links';
+  grid-template-rows:auto 1fr auto auto;
+  border:1px solid #466689;border-radius:22px;overflow:hidden;
+  background:var(--card)
+}
+#radioBoard>* {min-width:0}
+#flight {grid-area:image;position:relative;isolation:isolate;align-self:center;background:#132850}
+#flight svg {width:100%;display:block}
+#flight span {
+  position:absolute;padding:3px 10px;border:1px solid #6081aa;border-radius:12px;
+  background:#0a1834eb;color:#e0f7ff;font-size:clamp(.8rem,1.45vw,1rem);font-weight:700;
+  max-width:54%;overflow-wrap:anywhere
+}
+#flight .station {left:4%;bottom:5%}
+#flight #beacon {right:4%;top:56%}
+.dial {grid-area:controls;display:flex;align-items:flex-end;gap:10px;padding:20px 6% 0}
+.dial label {flex:1}
+.dial select {background:var(--bg);border-color:#59749b;font-weight:700}
+.dial button {height:46px;padding:0 12px;font-size:.9rem;color:var(--link)}
+.predict {grid-area:question;padding:14px 6%;align-self:center;overflow-wrap:anywhere}
+.predict h2 {font-size:clamp(1.62rem,3vw,2.24rem);line-height:1.08;margin:8px 0 12px}
+.predict p {color:#c7d9f7;font-size:1rem;line-height:1.4}
+#duration {color:#ffda93;font-variant-numeric:tabular-nums}
+#verdict:focus {outline-offset:5px}
+#fallback {color:#ffda93;padding-bottom:10px}
+#radioBoard .buttons {display:flex;gap:8px;margin:18px 0 13px;flex-wrap:wrap}
+#radioBoard button {border-color:#6583ab;line-height:1.28}
+#radioBoard button:hover {border-color:var(--link);background:#293e62}
+#radioBoard .buttons button {border-radius:12px;padding:12px 16px;min-height:46px}
+#radioBoard .buttons button:first-child {background:#88edf0;color:#091329;border-color:transparent}
+#radioBoard .buttons button:hover:first-child {background:#baf8f9}
+#radioBoard #no {color:#ffda93;border-color:#ffda93}
+#radioBoard .actions {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;font-size:.92rem}
+#radioBoard #retry {background:none;border:none;padding:6px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.clock {grid-area:age;background:#142c50;padding:14px 6% 12px}
+.dial-head,.countLine {display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ageLabel {font-size:1.2rem;font-weight:750;font-variant-numeric:tabular-nums}
+#age {cursor:pointer;accent-color:#ffcb77;height:34px;padding:0;margin:0;background:none}
+#presets {display:flex;align-items:center;justify-content:space-between;gap:4px}
+#radioBoard #presets button {padding:5px 8px;flex:1;color:#dae7fc;min-height:34px;font-size:.89rem;border-radius:9px}
+.counts {grid-area:counts;padding:14px 6% 17px;background:#0c1c36}
+#counterTitle {font-size:.89rem;color:#b7cce9;margin-bottom:6px}
+.countLine {font-size:.87rem;font-weight:640;line-height:1.65;font-variant-numeric:tabular-nums}
+.countLine span {flex-basis:6.2em}
+.countLine b {flex-basis:3em;text-align:right}
+.countLine div {flex:1;background:#2c4264;border-radius:6px}
+.countLine i {display:block;height:9px;background:var(--link);border-radius:6px}
+#returnedBar {background:#ffcd80}
+#tripLinks {grid-area:links;display:flex;flex-wrap:wrap;gap:6px 16px;align-content:center;align-items:center;
+  padding:14px 6%;font-size:.94rem;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#tripLinks .shareLine {margin:0;min-width:0;gap:6px}
+#tripLinks button {min-height:38px}
+#logs,#source,.actions a {font-weight:640}
+.radio-note,#math p {padding-top:12px;font-size:.92rem}
+#math {margin-bottom:0}
+#radioView [data-coolcode-commitments] small {font-size:.79rem}
+@media(min-width:761px) and (max-width:930px) {
+  #radioBoard {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .dial,.predict,#tripLinks {padding-left:5%;padding-right:5%}
+  .predict {padding-block:10px}
+  #radioBoard .buttons button {padding-inline:12px;font-size:.93rem}
+  .predict p {font-size:.94rem}
+  #radioBoard .buttons {margin:10px 0}
+}
+@media(max-width:760px) {
+  #radioBoard {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+    grid-template-areas:'controls' 'image' 'question' 'age' 'counts' 'links';border-radius:16px}
+  .dial {padding:10px 4%}
+  .dial select,.dial button {height:42px}
+  .dial button {padding:0 10px;font-size:.84rem}
+  header {padding:8px 0;justify-content:space-between}
+  header a:last-child {margin-left:0}
+  header #modes {margin:0}
+  body[data-cc-layout] header>a:first-child, body[data-cc-layout] header>b {display:none}
+  #modes a {font-size:.88rem;padding:9px 12px}
+  .radio-title {padding:4px 0 10px}
+  .radio-title h1 {font-size:clamp(1.85rem,8.2vw,2.5rem);margin:4px 0}
+  .radio-title .intro {font-size:.96rem;line-height:1.36}
+  .predict,.counts,.clock,#tripLinks {padding:12px 4%}
+  .clock {padding-block:8px 10px}
+  #radioBoard .buttons {margin:12px 0}
+  #radioBoard .buttons button {font-size:.94rem;flex:auto;padding-inline:8px}
+  .predict h2 {margin:5px 0 8px;font-size:1.48rem}
+  .predict p {font-size:.92rem}
+  #radioBoard #presets button {min-height:36px;padding:4px}
+  #ageLabel {font-size:1.05rem}
+  #logs {font-size:.88rem}
+  #flight {width:100%}
+  #flight span {font-size:.77rem;padding:2px 8px}
+}
+@media(max-width:365px) {
+  #modes a {font-size:.82rem;padding:8px 9px}
+  .dial button {font-size:.8rem;padding-inline:8px}
+  #radioBoard #presets button {font-size:.8rem}
+}
+@media print {
+  #modes, #tripLinks, .actions, #presets, .buttons, #age,.dial button {display:none!important}
+  #radioBoard {break-inside:avoid}
+}
+
+#flight #beacon.long {top:auto;bottom:6%}
+.list-head,#pages {display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;margin:14px 0}
+#timings {padding-top:12px}
+#order {font-size:.9rem}
+#sorted {display:grid;gap:6px 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));margin:10px 0}
+#sorted button {display:flex;justify-content:space-between;gap:10px;text-align:left;font-size:.93rem}
+#sorted span {overflow-wrap:anywhere}
+#sorted b {color:var(--link);white-space:nowrap}
+#pages button:disabled {opacity:.55;cursor:default}
+@media(max-width:350px){
+  body[data-cc-layout] header {font-size:.75rem;gap:4px}
+  #modes a {padding-inline:6px}
+}
+@media(forced-colors:active) {
+  #modes [aria-current] {outline:2px solid Highlight}
+  #flight svg, .countLine i {forced-color-adjust:none}
+}

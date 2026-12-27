@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>How long would a radio reply take? Star Listen · CoolCode</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./radio.css">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<header><a href="../">← Sky Geometry</a><b>{{TITLE}}</b><nav aria-label="Star Listen views" id="modes">
+  <a id="toRadio" href="#radio=50&amp;target=HIP91262&amp;view=play">Birthday radio</a>
+  <a id="toSky" href="#record=ProxCen">Telescope logs</a>
+</nav><a href="{{SOURCE_URL}}">Source ↗</a></header>
+<main>
+<p role="status" id="loading">Loading telescope data…</p>
+<noscript><style>#loading,#modes{display:none}</style></noscript>
+<section id="radioView" aria-label="Birthday radio" hidden>
+  <div class="radio-title">
+    <h1>Would you <em>hear back?</em></h1>
+    <p class="intro">Send a pretend radio message at birth. Can a reply beat the birthday you pick?</p>
+    {{COMMITMENTS}}
+  </div>
+  <div id="radioBoard">
+    <div class="dial">
+      <label>Destination<select id="destination"></select></label>
+      <button id="another">Surprise me</button>
+    </div>
+    <div id="flight">
+      <svg viewBox="0 0 516 255" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="night" x1="0" x2="1" y1="0" y2=".66">
+            <stop stop-color="#091a3b"/><stop offset=".6" stop-color="#183467"/><stop offset="1" stop-color="#322957"/>
+          </linearGradient>
+          <radialGradient id="sunlight">
+            <stop stop-color="#fff8b9"/><stop offset=".18" stop-color="#ffbc6e"/>
+            <stop offset=".38" stop-color="#fc9765" stop-opacity=".39"/><stop offset="1" stop-color="#d473b6" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ocean" x1=".6" x2=".2" y1="0" y2="1">
+            <stop stop-color="#37c5d6"/><stop offset=".36" stop-color="#207eae"/><stop offset="1" stop-color="#113a75"/>
+          </linearGradient>
+          <clipPath id="planet"><circle cx="31" cy="361" r="175"/></clipPath>
+          <path id="spark" d="M0 -8 Q1 -1 7 0 Q1 1 0 8 Q-1 1 -7 0 Q-1 -1 0 -8" fill="#fff7ce"/>
+          <path id="outbound" d="M116 114 Q211 4 397 75"/>
+          <path id="inbound" d="M407 98 Q300 212 128 159"/>
+        </defs>
+        <rect width="516" height="255" fill="url(#night)"/>
+        <path fill="#6958b8" opacity=".16" d="M20 0 Q188 180 412 161 Q467 161 516 140V209Q142 203 0 36V0Z"/>
+        <g id="dust" fill="#e1f8ff"></g>
+        <use href="#spark" x="37" y="80"/><use href="#spark" x="180" y="47"/>
+        <use href="#spark" x="455" y="183"/><use href="#spark" x="317" y="203"/>
+        <use href="#spark" x="143" y="185"/><use href="#spark" x="250" y="30"/>
+        <circle cx="427" cy="82" r="96" fill="url(#sunlight)"/>
+        <g stroke="#ffe490" stroke-linecap="round" stroke-width="3">
+          <path d="M427 34V48M427 115V130M380 82H394M460 82H474M395 50L404 59M450 105L459 114M395 114L404 105M450 59L459 50"/>
+          <circle cx="427" cy="82" r="24" fill="#fff1a0" stroke="#fff7ce"/>
+          <path d="M411 76A17 17 0 0 1 424 66" fill="none" stroke="#fffad9"/>
+        </g>
+        <circle cx="31" cy="361" r="179" fill="#58b4f4" opacity=".3"/>
+        <g clip-path="url(#planet)">
+          <rect y="179" width="225" height="100" fill="url(#ocean)"/>
+          <path fill="#53d6be" d="M-20 175H86L100 199L85 208L55 205L43 216L50 224L39 238L14 230L-10 236ZM93 260L104 236L120 236L123 223L150 215L180 236L160 265Z"/>
+          <path stroke="#d1fffc" stroke-width="6" opacity=".72" fill="none" stroke-linecap="round" d="M21 198Q37 196 44 198 M62 221Q88 218 110 228 M76 241L86 243 M141 235L161 251"/>
+          <path fill="#112e5e" opacity=".44" d="M24 172Q94 252 202 264H-15V200Z"/>
+        </g>
+        <circle cx="31" cy="361" r="175" fill="none" stroke="#b0ffeb" stroke-width="3"/>
+        <g stroke="#0c2443" stroke-width="3" stroke-linejoin="round">
+          <path d="M60 188L80 150L91 152L94 202Z" fill="#fbd899"/>
+          <path d="M72 185L84 163L87 191Z" fill="#49618e"/>
+          <path d="M52 126Q46 184 118 176Z" fill="#a8bad8"/>
+          <ellipse cx="85" cy="151" rx="43" ry="10" transform="rotate(37 85 151)" fill="#f7f0da"/>
+          <path d="M57 131L107 120L113 172M107 120L84 152" fill="none" stroke="#f7f0da" stroke-width="2.5"/>
+          <circle cx="107" cy="120" r="6" fill="#ffb863"/>
+          <path d="M52 189L103 202" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <g stroke="#96aed8" stroke-dasharray="4 7" stroke-width="2"><use href="#outbound"/><use href="#inbound"/></g>
+          <path d="M380 60L397 75L375 76 M138 174L128 159L146 152" stroke="#bdd4fa" stroke-width="2.5"/>
+          <path id="sendLine" stroke="#76f6ed" stroke-width="4"/>
+          <path id="replyLine" stroke="#ffcf83" stroke-width="4"/>
+        </g>
+        <g id="pulse"><circle r="16" opacity=".21"/><circle r="7" stroke="white" stroke-width="2"/></g>
+        <g font-family="system-ui,sans-serif" text-anchor="middle" font-size="19" font-weight="700">
+          <text id="sendTime" x="253" y="99" fill="#8afff8">Message →</text>
+          <text id="replyTime" x="268" y="144" fill="#ffda93">← Reply</text>
+        </g>
+      </svg>
+      <span class="station">Earth</span>
+      <span id="beacon"></span>
+    </div>
+    <div class="clock">
+      <div class="dial-head"><label for="age">Years since birth</label><b id="ageLabel"></b></div>
+      <input type="range" id="age" min="0" step="1">
+      <div id="presets"></div>
+    </div>
+    <div class="predict">
+      <p id="fallback" role="status" hidden></p>
+      <div id="play">
+        <div class="kicker">Make a prediction</div>
+        <h2 id="prompt"></h2>
+        <div role="group" aria-labelledby="prompt" class="buttons">
+          <button id="yes">Yes, in time</button><button id="no">Too late</button>
+        </div>
+        <p class="tip">Both signals travel at light speed. Imagine an instant reply.</p>
+      </div>
+      <div id="reveal" hidden>
+        <div role="status" id="verdict" tabindex="-1">
+          <div class="kicker" id="feedback"></div>
+          <h2 id="duration"></h2>
+          <p id="difference"></p>
+        </div>
+        <div class="buttons"><button id="replay">▶ Replay</button><button id="nextStar">Next target →</button></div>
+        <div class="actions"><button id="retry">Guess again</button><a id="source" target="_blank" rel="noreferrer"></a></div>
+      </div>
+    </div>
+    <div class="counts">
+      <div id="counterTitle"></div>
+      <div class="countLine"><span>Reached</span><div><i id="reachedBar"></i></div><b id="reached"></b></div>
+      <div class="countLine"><span>Reply back</span><div><i id="returnedBar"></i></div><b id="returned"></b></div>
+    </div>
+    <div id="tripLinks">
+      <a id="skyStar" href="../#lightyears" hidden>Sky Geometry</a>
+      <a id="logs" href="#record=HIP91262">Telescope log</a>
+    </div>
+  </div>
+  <p class="radio-note">Map a shared target in Sky Geometry to compare its HYG distance. A simulated age starts on January 1 of the corresponding year there. Simulation only. Each trip uses a published distance and an immediate reply at light speed. No signal is sent.</p>
+  <details id="timings">
+    <summary>Which targets could reply in time?</summary>
+    <div class="list-head">
+      <label>Show targets<select id="stage">
+        <option value="home">Reply back</option>
+        <option value="return">Reply travelling</option>
+        <option value="send">Message travelling</option>
+      </select></label>
+      <div id="listCount" role="status"></div>
+    </div>
+    <p id="order">Shortest round trip first. Pick a row to see the journey.</p>
+    <div id="sorted"></div>
+    <div id="pages"><button id="earlier">← Previous</button><button id="later">Next →</button></div>
+  </details>
+  <details id="math">
+    <summary>Distances and timing</summary>
+    <p id="mathNote"></p>
+    <p>A parsec equals about 3.26156 light years. Double that distance for a round trip in years. The two arrows show years travelled on each leg so far. Sizes, colours and paths are artistic. The age slider applies to all destinations, even while guessing.</p>
+    <p>Breakthrough Listen’s 2019 <a href="https://seti.berkeley.edu/listen2019/listen2019_tables.pdf">observation tables</a> include repeated pointings, alternate labels and some objects other than stars. Results count labels once each. They describe possible travel times only. The study found no surviving signal candidates.</p>
+  </details>
+</section>
+<div id="observatory" hidden>
+<div class="hero">
+<div><div class="kicker">Breakthrough Listen &nbsp; / &nbsp; 2019 data release</div>
+<h1>Who listened<br>to <em>that star?</em></h1>
+<p class="intro">Search the pointing logs of two radio telescopes. Pick a target, see when it was observed and estimate how long a reply would take.</p>
+{{COMMITMENTS}}</div>
+<div class="visual"><div class="skybox"><canvas id="sky" width="900" height="390" aria-label="Equatorial sky chart using the first coordinates recorded for each target label"></canvas>
+<p class="skyhelp">Tap the nearest dot to explore it, or search below.</p><div id="skylabel">First recorded positions · Right ascension, 24h to 0h</div></div></div>
+</div>
+<section aria-label="Explorer" id="explore">
+<div class="filters">
+<label>Target label<input type="search" id="q" autocomplete="off" placeholder="e.g. HIP 3092 or Proxima"></label>
+<label>Receiver<select id="filter"></select></label>
+<label>Group records<select id="more"></select></label>
+<button id="reset">Reset</button>
+</div>
+<div class="picks"><b>Try</b><button data-id="ProxCen">Proxima Centauri</button><button data-id="AlphaCen">Alpha Centauri</button><button data-id="GJ699">GJ 699</button><button data-id="HIP3092">HIP 3092</button><button data-id="HIP105932">64 event groups</button><button id="random">Surprise me</button></div>
+<div class="desk">
+<div class="catalog"><div class="status"><span id="status" role="status">Loading records…</span><button id="export">CSV ↓</button></div>
+<div id="items" aria-label="Matches" role="region"></div></div>
+<article tabindex="-1" id="detail" aria-label="Selected record"></article>
+</div>
+</section>
+</div>
+<noscript>Enable JavaScript to filter the records or use the source links.</noscript>
+<section class="sources"><h2>Reading the records</h2><p>The <a href="https://seti.berkeley.edu/listen2019/">2019 release</a> describes an analysis of 1,327 nearby stars. This viewer follows the <a href="https://seti.berkeley.edu/listen2019/listen2019_tables.pdf">three supplementary tables</a> as printed. They contain 3,033 rows and 1,320 distinct target strings, including repeated pointings and other objects. A label is not a unique star.</p>
+<p>Each <a href="https://seti.berkeley.edu/listen2019/opendata.html">event CSV</a> row is a group. The 6,154 groups were matched by receiver and target label, removing the Parkes suffix _S. Times are UTC dates derived from modified Julian dates. The map uses first listed positions, with north up. Bright dots match the current filters. The gold ring follows the selection. The chart counts groups by their middle frequency, including each lower edge and the final upper edge. Filters restrict the matching targets and the detail panel.</p>
+<p><strong>Zero surviving candidates.</strong> The <a href="https://arxiv.org/abs/1906.07750">authors</a> excluded events consistent with terrestrial interference. Groups here are intermediate records. A missing group means no match in these files.</p><p>Reviewed December 23, 2026. Searches and filters run in your browser. Links can include the selected label and receiver, hypothetical year, birthday number and whether to show the answer. No date of birth is requested. External links open the named providers.</p></section>
+<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/sparecycles/">Compare pulsar signals ↗</a><a href="https://coolcode.ca/skyarchive/">Explore telescope images ↗</a></div>
+</main>
+<footer><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Code and data ↗</a> {{ISSUE_LINK}}</footer>
+</body>
+</html>

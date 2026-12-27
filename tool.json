@@ -1,7 +1,7 @@
 {
   "id": "skygeometry",
   "title": "Sky Geometry",
-  "description": "Find stars that light from your birth year could be reaching. Follow targets on a star wheel and convert sky coordinates to compass bearings.",
+  "description": "Follow a star on the sky wheel, convert coordinates or see how far light and a radio reply could travel in your lifetime.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -21,7 +21,12 @@
     "light-years",
     "stellar distances",
     "birth year",
-    "HYG"
+    "HYG",
+    "Star Listen",
+    "Birthday radio",
+    "Breakthrough Listen",
+    "SETI",
+    "telescope logs"
   ],
   "icon": "moon-star",
   "url": "/skygeometry/",
@@ -30,6 +35,6 @@
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "Fixed IAU star names, nearby HYG 4.1 stars and local Astronomy Engine position calculations. Your year and searches stay on this device."
+    "detail": "Fixed IAU names, HYG 4.1 stars, local Astronomy Engine positions and Breakthrough Listen 2019 telescope logs. Dates and searches stay on your device."
   }
 }

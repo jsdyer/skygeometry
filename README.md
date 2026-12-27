@@ -6,9 +6,17 @@ measure angular separations and batch-convert target lists. No API key or data
 collector is required.
 
 <!-- coolcode:guide -->
-Choose **Birth-year light** to trace light from a year to matching stars and find one on the local sky. Try a round trip to Proxima Centauri from an event date, then see how the return year changes for Vega. Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
+Choose **Birth-year light** to trace light from a year to matching stars and find one on the local sky. Try a round trip to Proxima Centauri from an event date, then see how the return year changes for Vega. Open **Birthday radio** to test a reply from Vega at age 50, then check the telescope logs. Turn the **star wheel** to follow Orion. Find the teal times when it is up in darkness, switch cities at the same instant and open telescope images in Sky Archive. Try **Follow Orion** from Langley. Select **Highest in darkness** to see when and where to look, then open the same moment in Nightfinder for Moon and photography planning. Compare Andromeda from Langley and Halifax to see why a change of latitude matters. You can also enter catalogue coordinates, reverse a telescope bearing or convert a CSV locally.
 Try **Orion over Banff** from Sun Ledger’s Terrain sunrise page on December 21, 2026. The nebula starts above level but behind a ridge. Choose **Next point above the ridge** to see when the gap opens. To use your own terrain, select **Load skyline JSON** below the chart.
 <!-- /coolcode:guide -->
+
+## Birthday radio and telescope logs
+
+[Star Listen](https://coolcode.ca/skygeometry/starlisten/) uses the 2019 Breakthrough Listen tables from [the published edition](https://seti.berkeley.edu/listen2019/opendata.html). From **Birth-year light**, choose **Radio targets** and a star. In the return timeline, try the same star at the number of whole birthdays since your departure. In the game, follow the map link to bring that star back with a January 1 launch in the corresponding year. The light ring shows the year of light reaching the selected star today. The launch date is independent.
+
+The [nearby catalogue](web/data/nearby.json) and [telescope pointings](merged/starlisten/web/data/targets.json) each keep their own measured distances. For example, HYG lists Vega at 7.6787 parsecs and the radio table at 7.75 parsecs. Both assume an instantaneous reply. Compare the estimates by opening [the Vega simulation](https://coolcode.ca/skygeometry/starlisten/#radio=50&target=HIP91262&view=answer). Missing distances stay blank. The radio experiment is fictional and does not transmit anything.
+
+The build [joins identifiers](merged/starlisten/scripts/sky_links.py) by exact catalogue codes after removing spaces, plus ProxCen for HIP 70890 and GJ699 for HIP 87937. A system-level AlphaCen observation is left unmatched to individual components. The join index is generated from the two existing editions. Personal dates never enter the URL. A radio link can include the selected target and a simulated age as a fragment, which stays in the browser.
 
 ## Birth-year light
 
@@ -89,6 +97,8 @@ is provided by the browser/device; this app does not send the result to a server
 The shared CoolCode counter receives aggregate page opens, not observing inputs.
 
 ## Expand or customize
+
+Edit the Star Listen sources in [merged/starlisten](merged/starlisten/README.md). Run the Node and Python tests in both folders, then run `python3 scripts/build.py` from this root. Run `python3 tests/browser_smoke.py` here and again from `merged/starlisten`. The one Pages workflow deploys both views. Existing links and counter IDs stay independent. The [original archive](https://github.com/jsdyer/starlisten/tree/79df7e3bf798a44a41b70f845b2886261165c955) holds the earlier history.
 
 The skyline reader in `web/skyline.mjs` accepts Sun Ledger v1 JSON up to 64 KiB. PVGIS files have 48 pairs and Mapzen files have 360. Each pair gives the bearing clockwise from true north and the height above horizontal in degrees. To add a terrain model, update both the reader and Sun Ledger’s `web/horizon/skyline.mjs` exporter, check spacing and units against an independent bearing, then extend `tests/skyline.test.mjs` in both tools. Run the build and browser checks below. Publish the reader before the new exporter. Existing files need no data refresh.
 

@@ -1,0 +1,6 @@
+{
+  "target": "HIP91262",
+  "age": 50,
+  "limit": 100,
+  "examples": ["HIP91262", "ProxCen", "GJ699", "AlphaCen", "HIP113357"]
+}

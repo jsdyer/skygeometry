@@ -1,11 +1,12 @@
 import {config} from './config.mjs';
-import {describe,matchStars,shell,polar,journey} from './light-model.mjs';
+import {describe,matchStars,shell,polar,journey,radioTrip} from './light-model.mjs';
 import {followNearby} from './wheel.mjs';
 const get=id=>document.getElementById('ly-'+id);
 const panel=document.getElementById('lightyears'), year=get('year'), slider=get('slider');
 const filter=get('filter'),pick=get('pick'),place=get('place'),canvas=get('map');
 const now=Date.now(),today=new Date(now).toISOString().slice(0,10);
 let stars,active,hits,rows,positions=[],loading=false;
+let radio=new Map(),radioStars=[],limit;
 const label=s=>s.proper?s.proper+' · '+s.code:s.code;
 const point=s=>label(s)+' · '+s.ly.toFixed(2)+' ly';
 const city=()=>config.locations[+place.value];
@@ -50,11 +51,33 @@ function draw(){
   canvas.setAttribute('aria-label','Earth at centre. Light from '+year.value+' reaches '+near.toFixed(2)+' to '+far.toFixed(2)+' light-years. Selected '+point(active));
 }
 const when=instant=>new Date(instant).getUTCFullYear();
+function showRadio(trip){
+  const match=radio.get(active.id);
+  const links=get('radio');
+  links.hidden=!trip||!radioStars.length;
+  if(links.hidden)return;
+  const demo=match?.pc ? active : radioStars.find(s=>s.proper==='Vega')||radioStars[0];
+  const {target,pc}=radio.get(demo.id);
+  const example=radioTrip(target,trip.sent,now,limit);
+  const note=get('radio-note');
+  if(match?.pc){
+    note.textContent='Same star, two catalogues. HYG lists '+active.pc+' pc and Breakthrough Listen lists '+pc+' pc. Their round-trip estimates can differ.';
+  }else{
+    note.textContent=match?'The telescope log has no distance for this star.':'This star has no matching radio target.';
+    note.textContent+=' Try '+demo.name+' or select Radio targets above.';
+  }
+  if(!example)note.textContent+=' Pick a departure within the last '+limit+' years to take its age into the game.';
+  get('play').href=example?.href||'./starlisten/#'+new URLSearchParams({target});
+  get('play').textContent='Try '+demo.name+(example?' at '+(example.age?'age '+example.age:'birth'):'')+' →';
+  get('log').href='./starlisten/#'+new URLSearchParams({record:match?.target||target});
+  get('log').textContent='Open '+(match?active.name:demo.name)+' log →';
+}
 function flight(){
   const input=get('sent');
   get('destination').textContent=active.name;
   const trip=input.validity.valid&&journey(input.value,active.ly,now);
   get('route').hidden=!trip;
+  showRadio(trip);
   if(!trip){get('trip').textContent='Choose a valid date between 1800 and 2200.';return}
   get('from').textContent=when(trip.sent);
   get('there').textContent='≈ '+when(trip.arrives);
@@ -78,7 +101,7 @@ function choose(){
 }
 function update(id){
   if(!year.value||!year.validity.valid)return;
-  const result=matchStars(stars,+year.value,now,filter.value,city().latitude);
+  const result=matchStars(filter.value==='radio'?radioStars:stars,+year.value,now,filter.value,city().latitude);
   hits=result.hits;rows=result.rows;
   const {near,far}=shell(+year.value,now);
   slider.value=year.value;
@@ -109,6 +132,33 @@ function search(){
   }
   if(matches.length>8)results.append('Showing 8 of '+matches.length+'. Type more to narrow the list.');
 }
+function openRadioStar(){
+  const params=new URLSearchParams(location.hash.slice(1));
+  const s=stars.find(star=>star.id===Number(params.get('hyg'))&&radio.has(star.id));
+  if(!s)return;
+  const age=params.get('age');
+  const hasAge=/^\d{1,3}$/.test(age)&&Number(age)<=limit;
+  get('sent').dataset.auto=hasAge?'no':'yes';
+  if(hasAge)get('sent').value=(when(now)-Number(age))+'-01-01';
+  focusStar(s);
+}
+async function loadRadio(list){
+  // Leave the original chart usable even if the optional radio index fails.
+  try{
+    const [links,config]=await Promise.all(['sky-links','radio'].map(async key=>{
+      const r=await fetch('./starlisten/data/'+key+'.json');
+      if(!r.ok)throw Error();
+      return r.json();
+    }));
+    radio=new Map(Object.entries(links).map(([target,[id,pc]])=>[id,{target,pc}]));
+    radioStars=list.filter(s=>radio.get(s.id)?.pc);
+    limit=config.limit;
+    if(!radioStars.length)return;
+    const option=get('radio-filter');
+    option.textContent='Radio targets ('+radioStars.length.toLocaleString('en-CA')+')';
+    option.hidden=false;
+  }catch{radioStars=[]}
+}
 async function load(){
   if(stars||loading)return;
   loading=true;
@@ -117,6 +167,7 @@ async function load(){
     if(!response.ok)throw Error();
     const list=(await response.json()).stars.map(r=>describe(r,now));
     if(!list.length)throw Error();
+    await loadRadio(list);
     stars=list;
     get('method').textContent=stars.length.toLocaleString('en-CA')+' entries · light arriving on '+today+' UTC according to your device. The catalogue is incomplete, particularly for dim stars.';
     for(const el of [year,slider]){
@@ -130,6 +181,7 @@ async function load(){
     get('event').onclick=()=>{get('sent').dataset.auto='yes';startYear()};
     get('now').onclick=()=>{get('sent').dataset.auto='no';get('sent').value=today;flight()};
     update();
+    openRadioStar();
     year.oninput=()=>update();
     year.onchange=()=>{if(!year.value||!year.validity.valid)year.reportValidity()};
     slider.oninput=()=>{year.value=slider.value;update()};
@@ -160,14 +212,15 @@ async function load(){
   } finally{loading=false}
 }
 function toggle(){
-  const open=location.hash==='#lightyears'&&!document.documentElement.classList.contains('sky-embed');
+  const open=/^#lightyears(?:&|$)/.test(location.hash)&&!document.documentElement.classList.contains('sky-embed');
   panel.hidden=!open;
   document.getElementById('main').classList.toggle('light-view',open);
   document.getElementById('light-view').setAttribute('aria-current',String(open));
   document.getElementById('normal-view').setAttribute('aria-current',String(!open));
   if(open){
     document.getElementById('play').open=false;
-    load();document.querySelector('.sky-nav').scrollIntoView({block:'nearest'});
+    document.querySelector('.sky-nav').scrollIntoView({block:'nearest'});
+    if(stars)openRadioStar();else load();
   }
 }
 window.addEventListener('hashchange',toggle);

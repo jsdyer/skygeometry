@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 from urllib.parse import urlsplit
 
@@ -77,6 +79,10 @@ def build(root=ROOT):
             raise ValueError("Unresolved template placeholder in web/index.html")
         page = add_search_metadata(page, tool, category="EducationalApplication")
         index.write_text(page, encoding="utf-8")
+        radio = root / "merged" / "starlisten"
+        if slug == "skygeometry" and (root == ROOT or radio.exists()):
+            subprocess.run([sys.executable, str(radio / "scripts/build.py")], cwd=radio, check=True)
+            shutil.copytree(radio / "dist", stage / "starlisten")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)
