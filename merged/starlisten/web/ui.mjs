@@ -27,6 +27,7 @@ export function explorer({data,filters,extra,defaultId,match,summary,describe,re
  })
  const hash=()=>new URLSearchParams(location.hash.slice(1)).get('record')
  const show=(row,go=false)=>{
+   detail.parentElement.classList.toggle('record-first',go || shown.length<=1 || !!(row && hash()===row.id && !q.value))
    selected=row
    detail.replaceChildren()
    items.querySelector('[aria-current=true]')?.removeAttribute('aria-current')
@@ -49,7 +50,7 @@ export function explorer({data,filters,extra,defaultId,match,summary,describe,re
    render(detail,row)
    shareLine(detail,()=>location.href)
    const back=el('button','↑ Back to search','back')
-   back.onclick=()=>q.focus()
+   back.onclick=()=>{detail.parentElement.classList.remove('record-first');q.focus()}
    detail.append(back)
    if(go&&matchMedia('(max-width:700px)').matches){
      detail.focus({preventScroll:true});detail.scrollIntoView({block:'start'})
@@ -74,6 +75,12 @@ export function explorer({data,filters,extra,defaultId,match,summary,describe,re
    q.value='';f.selectedIndex=g.selectedIndex=0;refresh(id,go)
  }
  q.oninput=()=>refresh()
+ q.onkeydown=e=>{
+   if(e.key==='Enter' && !e.isComposing && selected){
+     show(selected,true)
+     detail.focus({preventScroll:true})
+   }
+ }
  f.onchange=g.onchange=()=>refresh()
  $('reset').onclick=()=>reset(defaultId)
  $('random').onclick=()=>{

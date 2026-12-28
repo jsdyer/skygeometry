@@ -126,3 +126,22 @@
   #modes [aria-current] {outline:2px solid Highlight}
   #flight svg, .countLine i {forced-color-adjust:none}
 }
+
+.log-title{margin:1rem 0}
+.log-title h1{font-size:clamp(1.8rem,4.1vw,3.55rem);margin:.35rem 0}
+.log-title .intro{margin:0;font-size:.94rem}
+#explore .desk{margin-top:.9rem}
+#explore .visual{margin-top:1rem}
+@media(max-width:700px){
+  #explore .record-first #detail{grid-row:1}
+  #explore .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.48rem}
+  #explore .filters label:first-child{grid-column:1/-1}
+  #explore .filters #reset{grid-column:auto;height:46px;padding-inline:.65rem}
+  #explore .filters label{font-size:.72rem}
+  #explore .filters select{padding-inline:.2rem}
+  #explore #detail h2{margin:.3rem 0}
+}
+@media(max-width:360px){
+  #explore .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #explore .filters #reset{grid-column:1/-1}
+}

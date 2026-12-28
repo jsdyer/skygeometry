@@ -7,9 +7,9 @@
     <title>RA Dec to Alt Az Astronomy Calculator · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="icon" href="./wheel.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./wheel.css">
+    <link rel="stylesheet" href="./wheel.css?v=20261228">
     <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("sky-embed")</script>
-    <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./app.mjs?v=20261228"></script>
     <script type="module" src="./wheel.mjs"></script>
     <script type="module" src="./light.mjs"></script>
     {{VISIT_COUNTER}}
@@ -22,15 +22,14 @@
       ><a href="{{SOURCE_URL}}">Source &amp; guide</a>
     </header>
     <main id="main">
-      <nav class="sky-nav" aria-label="Sky Geometry views">
-        <a href="#play" id="normal-view">Star wheel &amp; calculator</a>
+      <nav class="sky-nav" aria-label="{{TITLE}} views">
+        <a href="#play" id="normal-view">Star wheel</a>
         <a href="#lightyears" id="light-view">Birth-year light</a>
-        <a href="./starlisten/">Birthday radio ↗</a>
+        <a href="./starlisten/">Birthday radio</a>
       </nav>
       <section id="lightyears" hidden>
-        <p class="eyebrow">Sky Geometry &nbsp; / &nbsp; Light travel time</p>
         <h1>How far has your light travelled?</h1>
-        <p>Choose a year. Follow light leaving Earth to the nearby stars it could be reaching today.</p>
+        <p>Pick a year to see which stars its light reaches today.</p>
         <p id="ly-status" role="status">Opening the nearby star catalogue…</p>
         <div id="ly-body" hidden>
           <div class="ly-grid">
@@ -45,11 +44,11 @@
                   <option value="rises">Rise above my horizon</option>
                 </select></label>
               </div>
-              <input type="range" id="ly-slider" aria-label="Slide through departure years">
-              <div class="ly-examples"><button data-light-year="1969">Moon landing</button><button data-light-year="1986">Expo 86</button><button data-light-year="2010">Vancouver 2010</button></div>
               <div id="ly-answer" aria-live="polite">
                 <p id="ly-distance"></p><p id="ly-summary"></p>
               </div>
+              <input type="range" id="ly-slider" aria-label="Slide through departure years">
+              <div class="ly-examples"><button data-light-year="1969">Moon landing</button><button data-light-year="1986">Expo 86</button><button data-light-year="2010">Vancouver 2010</button></div>
               <label id="ly-choice">Choose a star<select id="ly-pick"></select></label>
               <p id="ly-info"></p>
               <div class="ly-pair">
@@ -103,27 +102,16 @@
           </details>
         </div>
       </section>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">Observing desk · {{TITLE}}</p>
-          <h1>Where should I point my telescope?</h1>
-          <p class="description">Trace a star, nebula or galaxy across a full day. See which way to face and how high to look. <a href="#play">Turn the night sky</a>, try a worked example or <a href="#inputs-title">enter your own coordinates</a>.</p>
-        </div>
-        <nav class="demos" aria-label="Worked examples"><p class="eyebrow">Try a sky</p><div id="demos"></div>
-          <p><a href="https://coolcode.ca/connections/orion/">Compare Orion from Langley and Halifax at the same moment →</a></p>
-        </nav>
-      </section>
+      <h1 class="question">Where should I point my telescope?</h1>
       <details id="play">
-        <summary>Turn the night sky <span>· Interactive star wheel</span></summary>
+        <summary>Star wheel <span>· Drag the sky or press Play</span></summary>
         <div class="wheel">
           <div class="wheel-face">
             <canvas id="sky-disc" width="960" height="960" role="img" aria-label="Overhead star map"></canvas>
-            <p>Tap a star to follow it. The rim is the horizon, the centre is straight overhead. East is on your left when you face north.</p>
+            <p>Tap a star to follow it. Follow the gold ring. The rim is the horizon, the centre is straight overhead. East is on your left when you face north.</p>
           </div>
           <div class="wheel-controls">
             <p class="wheel-kicker">Sky Geometry &nbsp; / &nbsp; Star wheel</p>
-            <h2>Turn the night sky</h2>
-            <p>Drag across the map or press Play. The gold ring follows your target. Switch cities to compare the same instant.</p>
             <div class="wheel-pair"><label>From<select id="sky-place"></select></label><label>Follow<select id="sky-target"></select></label></div>
             <div id="sky-clock"></div>
             <input id="sky-time" aria-label="Time through 24 hours" aria-describedby="sky-window" type="range" min="0" max="144" value="0">
@@ -142,11 +130,18 @@
           </div>
         </div>
       </details>
+      <div class="sky-extras">
+        <p><a href="#play">Turn the night sky</a> or <a href="#inputs-title">enter your own coordinates</a> to plot a whole day.</p>
+        <nav class="demos" aria-label="Worked examples"><p class="eyebrow">Worked examples</p><div id="demos"></div>
+          <p><a href="https://coolcode.ca/connections/orion/">Compare Orion from Langley and Halifax at the same moment →</a></p>
+        </nav>
+      </div>
       <p id="notice" role="status" hidden></p>
       <div class="workspace">
           <section class="panel plot" aria-labelledby="chart-title">
             <p class="eyebrow" id="plot-place"></p>
             <h2 id="chart-title" tabindex="-1">The next 24 hours</h2>
+            <output id="cursor-value" for="cursor"></output>
             <p id="demo-note" class="hint" hidden></p>
             <p class="muted" id="plot-range"></p>
             <div class="legend">
@@ -170,7 +165,7 @@
               min="0"
               max="144"
               value="0"
-            /><output id="cursor-value" for="cursor"></output>
+            />
             <div id="terrain" tabindex="-1">
               <div id="terrain-reading" hidden>
                 <strong id="ridge-answer"></strong>

@@ -8,8 +8,8 @@
 <title>How long would a radio reply take? Star Listen · CoolCode</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./radio.css">
-<script type="module" src="./app.mjs"></script>
+<link rel="stylesheet" href="./radio.css?v=20261228">
+<script type="module" src="./app.mjs?v=20261228"></script>
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -151,25 +151,25 @@
   </details>
 </section>
 <div id="observatory" hidden>
-<div class="hero">
-<div><div class="kicker">Breakthrough Listen &nbsp; / &nbsp; 2019 data release</div>
-<h1>Who listened<br>to <em>that star?</em></h1>
-<p class="intro">Search the pointing logs of two radio telescopes. Pick a target, see when it was observed and estimate how long a reply would take.</p>
+<div class="log-title">
+<h1>Who listened to <em>that star?</em></h1>
+<p class="intro">Breakthrough Listen · 2019 telescope logs</p>
 {{COMMITMENTS}}</div>
-<div class="visual"><div class="skybox"><canvas id="sky" width="900" height="390" aria-label="Equatorial sky chart using the first coordinates recorded for each target label"></canvas>
-<p class="skyhelp">Tap the nearest dot to explore it, or search below.</p><div id="skylabel">First recorded positions · Right ascension, 24h to 0h</div></div></div>
-</div>
 <section aria-label="Explorer" id="explore">
 <div class="filters">
-<label>Target label<input type="search" id="q" autocomplete="off" placeholder="e.g. HIP 3092 or Proxima"></label>
+<label>Target label<input type="search" id="q" autocomplete="off" placeholder="Try Proxima or HIP 3092" enterkeyhint="go"></label>
 <label>Receiver<select id="filter"></select></label>
 <label>Group records<select id="more"></select></label>
 <button id="reset">Reset</button>
 </div>
-<div class="picks"><b>Try</b><button data-id="ProxCen">Proxima Centauri</button><button data-id="AlphaCen">Alpha Centauri</button><button data-id="GJ699">GJ 699</button><button data-id="HIP3092">HIP 3092</button><button data-id="HIP105932">64 event groups</button><button id="random">Surprise me</button></div>
 <div class="desk">
 <div class="catalog"><div class="status"><span id="status" role="status">Loading records…</span><button id="export">CSV ↓</button></div>
-<div id="items" aria-label="Matches" role="region"></div></div>
+<div id="items" aria-label="Matches" role="region"></div>
+<div class="picks"><b>Try</b><button data-id="ProxCen">Proxima Centauri</button><button data-id="AlphaCen">Alpha Centauri</button><button data-id="GJ699">GJ 699</button><button data-id="HIP3092">HIP 3092</button><button data-id="HIP105932">64 event groups</button><button id="random">Surprise me</button></div>
+<div class="visual"><div class="skybox"><canvas id="sky" width="900" height="390" aria-label="Equatorial sky chart using the first coordinates recorded for each target label"></canvas>
+<p class="skyhelp">Tap a dot to open the record.</p><div id="skylabel">First recorded positions · Right ascension, 24h to 0h</div></div></div>
+
+</div>
 <article tabindex="-1" id="detail" aria-label="Selected record"></article>
 </div>
 </section>

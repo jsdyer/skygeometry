@@ -82,6 +82,9 @@ with sync_playwright() as pl:
         page.evaluate("location.hash='record=ProxCen&band=3'")
         expect(page.locator('#detail h2')).to_have_text('Proxima Centauri')
         assert '24' in page.inner_text('#detail')
+        page.evaluate('window.scrollTo(0,0)')
+        assert page.locator('#q').bounding_box()['y'] < 360
+        assert page.locator('#detail h2').bounding_box()['y'] < 610
         page.click('#reset')
         page.fill('#q','HIP 3092')
         assert '9 groups' in page.inner_text('#detail')

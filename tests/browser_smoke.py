@@ -78,12 +78,17 @@ def main():
                 # Previously shared planner links must open the regular local tool.
                 requests = []
                 page.on("request", lambda request: requests.append(request.url))
+                page.goto(base)
+                page.wait_for_selector("#sky-place")
+                assert page.locator("#sky-place").bounding_box()["y"] < 410
+                assert page.locator("#sky-position").bounding_box()["y"] < 620
                 page.goto(base + "?view=variables")
                 page.wait_for_selector("#sky-place")
                 assert page.locator("#v-planner, #variable-stars").count() == 0
                 assert not any("variables." in u or "aavso.org" in u for u in requests)
                 page.goto(base+"#demo=orion")
                 page.wait_for_selector("#demo-note")
+                assert page.locator("#cursor-value").bounding_box()["y"] < 400
                 comparison=page.locator('nav.demos a[href="https://coolcode.ca/connections/orion/"]')
                 assert comparison.is_visible() and "Langley and Halifax" in comparison.inner_text()
                 assert "below the level horizon" in page.inner_text("#cursor-value")
@@ -220,6 +225,7 @@ def main():
                 # A local file can only affect its own observer.
                 page.goto(base+"#demo=orion")
                 page.wait_for_selector("#demo-note")
+                assert page.locator("#cursor-value").bounding_box()["y"] < 400
                 data=dict(format="sunledger-skyline-v1", model="PVGIS", latitude=51.1784,
                     longitude=-115.5708, timeZone="America/Edmonton",
                     bearings="degrees-clockwise-from-true-north", heights="degrees-above-horizontal",

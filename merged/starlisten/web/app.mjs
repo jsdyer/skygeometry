@@ -1,6 +1,6 @@
 import {birthdayRadio} from './radio.mjs'
 import {tripLink} from './radio-model.mjs'
-import {explorer,el,link,$} from './ui.mjs'
+import {explorer,el,link,$} from './ui.mjs?v=20261228'
 import {day,norm,roundTrip,degrees,observations,events,nearest,histogram} from './model.mjs'
 async function readFile(name) {
   try {

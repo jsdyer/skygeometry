@@ -879,4 +879,5 @@ function loadLink(focus=false){
   return true;
 }
 window.addEventListener("hashchange",()=>loadLink(true));
-if(!loadLink())calculate();
+// Open a shared observation at the same chart as an in-page selection.
+if(!loadLink(true))calculate();

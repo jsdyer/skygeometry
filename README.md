@@ -10,6 +10,10 @@ Choose **Birth-year light** to trace light from a year to matching stars and fin
 Try **Orion over Banff** from Sun Ledger’s Terrain sunrise page on December 21, 2026. The nebula starts above level but behind a ridge. Choose **Next point above the ridge** to see when the gap opens. To use your own terrain, select **Load skyline JSON** below the chart.
 <!-- /coolcode:guide -->
 
+## First screen
+
+Choose a place and target on the wheel. Read the time and direction together, then choose **Now** or **Highest in darkness**. The winter example stays reproducible. Observation links lead with the selected time on the chart. Birth-year light shows the distance under the year. A shared telescope log puts its selected target before the phone list. Type a label and press Enter for the first match.
+
 ## Birthday radio and telescope logs
 
 [Star Listen](https://coolcode.ca/skygeometry/starlisten/) uses the 2019 Breakthrough Listen tables from [the published edition](https://seti.berkeley.edu/listen2019/opendata.html). From **Birth-year light**, choose **Radio targets** and a star. In the return timeline, try the same star at the number of whole birthdays since your departure. In the game, follow the map link to bring that star back with a January 1 launch in the corresponding year. The light ring shows the year of light reaching the selected star today. The launch date is independent.
